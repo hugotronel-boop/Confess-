@@ -56,6 +56,8 @@ main{position:relative;z-index:1}
 
 /* La page d'accueil est exclusivement le fil */
 #composer{display:none!important}
+/* En mode édition, le compositeur doit redevenir visible malgré son masquage sur l'accueil. */
+body.stash-editing-post #composer{display:block!important;visibility:visible!important;opacity:1!important}
 #publishNav{background:linear-gradient(110deg,#ff5ba7,#ff9b5b);color:#160d19;font-weight:800}
 
 /* Navigation principale persistante sur toutes les pages STASH */
