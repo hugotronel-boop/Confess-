@@ -184,8 +184,12 @@ body>.confess-global-nav{
 .confess-global-nav a.nav-publish-center span{font-size:10px!important;color:#fff!important}
 body{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
 
-/* Masquer la navigation pendant toute expérience de conversation ou création de groupe */
-body.chat-conversation-open>.confess-global-nav,body.group-creation-open>.confess-global-nav{display:none!important}
+/* Masquer totalement la navigation pendant une conversation ou la création d'un groupe, sur mobile comme sur ordinateur. */
+body.chat-conversation-open .confess-global-nav,
+body.group-creation-open .confess-global-nav{
+ display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+}
+body.chat-conversation-open{padding-bottom:0!important}
 
 /* Mode conversation immersive : toute la hauteur de l'écran sur mobile */
 @media(max-width:700px){
