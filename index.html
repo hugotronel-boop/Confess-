@@ -1349,7 +1349,19 @@ async function loadFeed(reset=true){
  $('feed').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>toggleSave(b.dataset.save));
  $('feed').querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>reportPost(b.dataset.report));
  $('feed').querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>sharePost(b.dataset.share));
- $('feed').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editPost(b.dataset.edit));
+ // STASH : gestion robuste du bouton Modifier (menu de publication).
+ if(!window.stashEditPostClickHandler){
+  $('feed').addEventListener('click',e=>{
+   const button=e.target.closest('button[data-edit]');
+   if(!button||!$('feed').contains(button))return;
+   e.preventDefault();e.stopPropagation();
+   document.querySelectorAll('.post-menu-panel.open').forEach(panel=>panel.classList.remove('open'));
+   document.querySelectorAll('[data-post-menu]').forEach(trigger=>trigger.setAttribute('aria-expanded','false'));
+   try{editPost(button.dataset.edit)}
+   catch(error){console.error('STASH editPost:',error);toast('Impossible d’ouvrir l’éditeur. Réessaie.')}
+  },true);
+  window.stashEditPostClickHandler=true;
+ }
  $('feed').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deletePost(b.dataset.delete));
  renderLoadMoreButton()
  if(linkedPostId){const el=document.querySelector('[data-post=\"'+CSS.escape(linkedPostId)+'\"]');if(el){
