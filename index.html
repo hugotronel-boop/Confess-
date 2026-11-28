@@ -57,7 +57,6 @@ main{position:relative;z-index:1}
 /* La page d'accueil est exclusivement le fil */
 #composer{display:none!important}
 /* En mode édition, le compositeur doit redevenir visible malgré son masquage sur l'accueil. */
-#composer.stash-editing-post{display:block!important;visibility:visible!important;opacity:1!important}
 #publishNav{background:linear-gradient(110deg,#ff5ba7,#ff9b5b);color:#160d19;font-weight:800}
 
 /* Navigation principale persistante sur toutes les pages STASH */
@@ -994,7 +993,7 @@ html body.stash-feed-nav-hidden nav.bottomnav.confess-global-nav.stash-threads-n
    <div class="compose-bottom"><div class="compose-controls">
     <select class="field" id="postCategory" aria-label="Catégorie" style="display:none"><option value="confession">STASHion</option></select><div id="categoryScroller" class="publish-category-scroller" role="group" aria-label="Choisir une catégorie"></div>
     <label class="anon-label"><input type="checkbox" id="anonymous"> Publier anonymement</label>
-   </div><button type="button" class="action" id="cancelEditPostBtn" hidden>Annuler</button><button class="primary" id="publishBtn">Publier ↗</button></div>
+   </div><button class="primary" id="publishBtn">Publier ↗</button></div>
    <div class="compose-bottom" style="margin-top:9px"><small id="draftStatus" style="color:var(--muted);font-size:11px">Brouillon synchronisé avec ton compte</small><button type="button" class="action" id="clearDraft" style="padding:6px 8px">Effacer le brouillon</button></div>
   </section>
   <div class="feed-head"><h2 id="feedTitle">Accueil</h2><select id="sortSelect"><option value="new">Plus récents</option><option value="popular">Populaires</option></select></div>
@@ -1592,29 +1591,10 @@ async function deletePost(id){
  postsCache=postsCache.filter(p=>p.id!==id);
  toast('Publication supprimée définitivement.');await loadFeed();
 }
-let editingPostId=null,editingPostOriginalBody='';
-function cancelPostEdit(){
- if(!editingPostId)return;
- editingPostId=null;editingPostOriginalBody='';
- $('postBody').value='';
- $('publishBtn').textContent='Publier ↗';
- $('cancelEditPostBtn').hidden=true;
- $('composeTitle').textContent='Une chose à raconter ?';
- $('composeSub').textContent='Connecte-toi pour publier ta confession.';
- $('composer').classList.remove('stash-editing-post');
-}
 async function editPost(id){
  const post=postsCache.find(p=>p.id===id);
  if(!post||!session||post.author_profile_id!==session.user.id)return;
- editingPostId=id;editingPostOriginalBody=post.body||'';
- $('postBody').value=editingPostOriginalBody;
- $('publishBtn').textContent='Enregistrer les modifications';
- $('cancelEditPostBtn').hidden=false;
- $('composeTitle').textContent='Modifier ta publication';
- $('composeSub').textContent='Modifie ton texte puis enregistre les changements.';
- $('composer').classList.add('stash-editing-post');
- $('composer').scrollIntoView({behavior:'smooth',block:'center'});
- setTimeout(()=>{$('postBody').focus();$('postBody').setSelectionRange($('postBody').value.length,$('postBody').value.length)},350);
+ location.href='publish.html?edit='+encodeURIComponent(id);
 }
 $('togglePoll').onclick=()=>{$('pollComposer').hidden=!$('pollComposer').hidden;if(!$('pollComposer').hidden)saveDraft()};
 $('addPollOption').onclick=()=>{const inputs=document.querySelectorAll('.poll-option-input');if(inputs.length>=6)return toast('Maximum 6 choix.');const input=document.createElement('input');input.className='field poll-option-input';input.maxLength=160;input.placeholder='Choix '+(inputs.length+1);$('pollOptionInputs').appendChild(input);input.addEventListener('input',saveDraft)};
