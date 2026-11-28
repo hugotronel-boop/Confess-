@@ -1115,16 +1115,7 @@ async function deletePost(id){
 async function editPost(id){
  const post=postsCache.find(p=>p.id===id);
  if(!post||!session||post.author_profile_id!==session.user.id)return;
- const next=prompt('Modifie ta publication (5 000 caractères maximum) :',post.body);
- if(next===null)return;
- const body=next.trim();
- if(!body)return toast('Une publication ne peut pas être vide.');
- if(body.length>5000)return toast('Maximum 5 000 caractères.');
- if(body===post.body)return;
- const {data,error}=await db.from('posts').update({body,updated_at:new Date().toISOString()}).eq('id',id).eq('author_profile_id',session.user.id).select('id').maybeSingle();
- if(error){console.error(error);toast('Impossible de modifier ta publication.');return}
- if(!data){toast('Publication introuvable ou tu ne peux pas la modifier.');return}
- toast('Publication modifiée ✨');await loadFeed();
+ location.href='publish.html?edit='+encodeURIComponent(id);
 }
 let selectedAudience='public';const audienceNames={public:'Tout le monde',followers:'Mes abonnés'};$('toggleAudience').onclick=()=>{const menu=$('audienceMenu');menu.hidden=!menu.hidden;$('toggleAudience').setAttribute('aria-expanded',String(!menu.hidden))};$('audienceMenu').addEventListener('click',event=>{const choice=event.target.closest('[data-audience]');if(!choice)return;selectedAudience=choice.dataset.audience;$('audienceLabel').textContent=audienceNames[selectedAudience];$('audienceMenu').hidden=true;$('toggleAudience').setAttribute('aria-expanded','false')});document.addEventListener('click',event=>{if(!event.target.closest('.audience-control')){$('audienceMenu').hidden=true;$('toggleAudience').setAttribute('aria-expanded','false')}});$('togglePoll').onclick=()=>{$('pollComposer').hidden=!$('pollComposer').hidden;if(!$('pollComposer').hidden)saveDraft()};
 $('addPollOption').onclick=()=>{const inputs=document.querySelectorAll('.poll-option-input');if(inputs.length>=6)return toast('Maximum 6 choix.');const input=document.createElement('input');input.className='field poll-option-input';input.maxLength=160;input.placeholder='Choix '+(inputs.length+1);$('pollOptionInputs').appendChild(input);input.addEventListener('input',saveDraft)};
