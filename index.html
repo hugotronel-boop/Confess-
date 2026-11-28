@@ -1284,7 +1284,7 @@ async function loadFeed(reset=true){
   const total=Number(options[0].total_votes||0);
   const mine=options.some(o=>o.my_vote);
   const closed=options[0].closes_at&&new Date(options[0].closes_at)<=new Date();
-  const tubeColors=['#ff3b8d','#a855f7','#00d9ff','#ff8a00','#b7f000','#ff4d4d'];
+  const tubeColors=['#39f56a','#ff5b9d','#f5f51a','#00e5ff','#ff8a24','#b65cff'];
   slot.innerHTML='<div style="margin:12px 0;padding:4px 0;border:0;background:transparent">'+options.map((o,index)=>{
    const pct=total?Math.round(Number(o.votes)*100/total):0;
    const color=tubeColors[index%tubeColors.length];
