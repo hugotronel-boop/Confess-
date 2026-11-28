@@ -809,6 +809,7 @@ const db=window.supabase.createClient(URL,KEY);
 const $=id=>document.getElementById(id);
 let session=null,profile=null,categories=[],currentCategory=null,currentSearch='',currentVisibility='all',currentFeed='all',savedOnly=false,activePost=null,postsCache=[],feedOffset=0,feedHasMore=true;
 let editingPostId=new URLSearchParams(location.search).get('edit');
+let editingPollExists=false;
 function draftKey(){return session?.user?.id?'confess_draft_'+session.user.id:null}
 function updateDraftStatus(message){const el=$('draftStatus');if(el)el.textContent=message}
 let draftTimer=null,draftCloudLoaded=false,draftUserEdited=false,draftLoadedForUser=null,draftWriteQueue=Promise.resolve();
@@ -938,12 +939,25 @@ async function loadEditPost(){
  $('anonymous').checked=!!post.is_anonymous;
  const category=categories.find(item=>item.id===post.category_id);
  if(category){$('postCategory').value=category.slug;$('categoryScroller').querySelectorAll('[data-publish-category]').forEach(button=>button.classList.toggle('active',button.dataset.publishCategory===category.slug))}
+ const {data:poll,error:pollError}=await db.from('polls').select('post_id,closes_at').eq('post_id',editingPostId).maybeSingle();
+ if(pollError){console.error('Chargement sondage:',pollError);toast('Impossible de charger le sondage.');return}
+ if(poll){
+  editingPollExists=true;
+  const {data:options,error:optionsError}=await db.from('poll_options').select('id,label,sort_order').eq('post_id',editingPostId).order('sort_order',{ascending:true});
+  if(optionsError){console.error('Chargement choix du sondage:',optionsError);toast('Impossible de charger les choix du sondage.');return}
+  $('pollOptionInputs').innerHTML=(options||[]).map((option,index)=>'<input class="field poll-option-input" maxlength="160" placeholder="Choix '+(index+1)+'" data-option-id="'+esc(option.id)+'" value="'+esc(option.label)+'">').join('');
+  $('pollComposer').hidden=false;
+  $('removePoll').hidden=true;
+  $('draftStatus').textContent=poll.closes_at&&new Date(poll.closes_at)<=new Date()?'Modification du sondage clôturé':'Modification de la publication et de son sondage';
+ }else{
+  editingPollExists=false;
+  $('pollComposer').hidden=true;
+  $('draftStatus').textContent='Modification de la publication';
+ }
  const heading=document.querySelector('.publish-compose-header>strong');
  if(heading)heading.textContent='Modifier la publication';
  $('publishBtn').textContent='Enregistrer les modifications';
  $('postBody').placeholder='Modifie ta publication…';
- $('draftStatus').textContent='Modification de ta publication';
- $('pollComposer').hidden=true;
  $('postBody').focus({preventScroll:true});
 }
 function updateCategoryUI(){
@@ -1117,9 +1131,9 @@ async function editPost(id){
  if(!post||!session||post.author_profile_id!==session.user.id)return;
  location.href='publish.html?edit='+encodeURIComponent(id);
 }
-let selectedAudience='public';const audienceNames={public:'Tout le monde',followers:'Mes abonnés'};$('toggleAudience').onclick=()=>{const menu=$('audienceMenu');menu.hidden=!menu.hidden;$('toggleAudience').setAttribute('aria-expanded',String(!menu.hidden))};$('audienceMenu').addEventListener('click',event=>{const choice=event.target.closest('[data-audience]');if(!choice)return;selectedAudience=choice.dataset.audience;$('audienceLabel').textContent=audienceNames[selectedAudience];$('audienceMenu').hidden=true;$('toggleAudience').setAttribute('aria-expanded','false')});document.addEventListener('click',event=>{if(!event.target.closest('.audience-control')){$('audienceMenu').hidden=true;$('toggleAudience').setAttribute('aria-expanded','false')}});$('togglePoll').onclick=()=>{$('pollComposer').hidden=!$('pollComposer').hidden;if(!$('pollComposer').hidden)saveDraft()};
+let selectedAudience='public';const audienceNames={public:'Tout le monde',followers:'Mes abonnés'};$('toggleAudience').onclick=()=>{const menu=$('audienceMenu');menu.hidden=!menu.hidden;$('toggleAudience').setAttribute('aria-expanded',String(!menu.hidden))};$('audienceMenu').addEventListener('click',event=>{const choice=event.target.closest('[data-audience]');if(!choice)return;selectedAudience=choice.dataset.audience;$('audienceLabel').textContent=audienceNames[selectedAudience];$('audienceMenu').hidden=true;$('toggleAudience').setAttribute('aria-expanded','false')});document.addEventListener('click',event=>{if(!event.target.closest('.audience-control')){$('audienceMenu').hidden=true;$('toggleAudience').setAttribute('aria-expanded','false')}});$('togglePoll').onclick=()=>{$('pollComposer').hidden=!$('pollComposer').hidden;if(!$('pollComposer').hidden&&!editingPostId)saveDraft()};
 $('addPollOption').onclick=()=>{const inputs=document.querySelectorAll('.poll-option-input');if(inputs.length>=6)return toast('Maximum 6 choix.');const input=document.createElement('input');input.className='field poll-option-input';input.maxLength=160;input.placeholder='Choix '+(inputs.length+1);$('pollOptionInputs').appendChild(input);input.addEventListener('input',saveDraft)};
-$('removePoll').onclick=()=>{$('pollComposer').hidden=true;$('pollOptionInputs').innerHTML='<input class="field poll-option-input" maxlength="160" placeholder="Choix 1"><input class="field poll-option-input" maxlength="160" placeholder="Choix 2">';saveDraft()};
+$('removePoll').onclick=()=>{if(editingPollExists)return toast('Pour conserver les votes, le sondage existant ne peut pas être supprimé ici.');$('pollComposer').hidden=true;$('pollOptionInputs').innerHTML='<input class="field poll-option-input" maxlength="160" placeholder="Choix 1"><input class="field poll-option-input" maxlength="160" placeholder="Choix 2">';saveDraft()};
 $('pollOptionInputs').addEventListener('input',saveDraft);$('postBody').addEventListener('input',saveDraft);$('postCategory').addEventListener('change',saveDraft);$('anonymous').addEventListener('change',saveDraft);$('clearDraft').onclick=clearDraft;
 $('cancelPublish').onclick=()=>location.href='index.html';
 $('publishBtn').onclick=async()=>{
@@ -1128,13 +1142,21 @@ $('publishBtn').onclick=async()=>{
  if(!session){toast('Ta connexion a expiré. Reconnecte-toi puis réessaie.');return}
  const body=$('postBody').value.trim();if(!body)return toast('Écris quelque chose avant de publier.');
  if(body.length>5000)return toast('Maximum 5 000 caractères.');
- const options=$('pollComposer').hidden?[]:Array.from(document.querySelectorAll('.poll-option-input')).map(x=>x.value.trim()).filter(Boolean);
- if(!$('pollComposer').hidden&&(options.length<2||options.length>6))return toast('Un sondage doit avoir entre 2 et 6 choix.');
+ const optionInputs=Array.from(document.querySelectorAll('.poll-option-input'));
+ const options=(editingPollExists||!$('pollComposer').hidden)?optionInputs.map(input=>({id:input.dataset.optionId||null,label:input.value.trim()})).filter(option=>option.label):[];
+ if((editingPollExists||!$('pollComposer').hidden)&&(options.length<2||options.length>6))return toast('Un sondage doit avoir entre 2 et 6 choix.');
  if(editingPostId){
+  $('publishBtn').disabled=true;
+  if(editingPollExists){
+   const {error:pollUpdateError}=await db.rpc('update_confess_poll',{p_post_id:editingPostId,p_options:options});
+   if(pollUpdateError){$('publishBtn').disabled=false;console.error(pollUpdateError);toast('Sondage non modifié : '+pollUpdateError.message);return}
+  }else if(options.length){
+   const {error:pollCreateError}=await db.rpc('create_confess_poll',{p_post_id:editingPostId,p_options:options.map(option=>option.label)});
+   if(pollCreateError){$('publishBtn').disabled=false;console.error(pollCreateError);toast('Sondage non créé : '+pollCreateError.message);return}
+  }
   const category=categories.find(item=>item.slug===$('postCategory').value);
   const changes={body,is_anonymous:$('anonymous').checked,updated_at:new Date().toISOString()};
   if(category)changes.category_id=category.id;
-  $('publishBtn').disabled=true;
   const {data,error}=await db.from('posts').update(changes).eq('id',editingPostId).eq('author_profile_id',session.user.id).select('id').maybeSingle();
   $('publishBtn').disabled=false;
   if(error){console.error(error);toast('Modification impossible : '+error.message);return}
