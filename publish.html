@@ -1170,7 +1170,7 @@ $('publishBtn').onclick=async()=>{
  $('publishBtn').disabled=true;
  const {data:postId,error}=await db.rpc('create_confess_post',{p_body:body,p_category_slug:$('postCategory').value,p_is_anonymous:$('anonymous').checked,p_audience:selectedAudience});
  if(error){$('publishBtn').disabled=false;toast('Publication impossible : '+error.message);return}
- if(!$('pollComposer').hidden){const poll=await db.rpc('create_confess_poll',{p_post_id:postId,p_options:options});if(poll.error){$('publishBtn').disabled=false;toast('Publication créée, mais sondage impossible : '+poll.error.message);return}}
+ if(!$('pollComposer').hidden){const poll=await db.rpc('create_confess_poll',{p_post_id:postId,p_options:options.map(option=>option.label)});if(poll.error){$('publishBtn').disabled=false;toast('Publication créée, mais sondage impossible : '+poll.error.message);return}}
  $('publishBtn').disabled=false;$('postBody').value='';$('anonymous').checked=false;$('pollComposer').hidden=true;$('pollOptionInputs').innerHTML='<input class="field poll-option-input" maxlength="160" placeholder="Choix 1"><input class="field poll-option-input" maxlength="160" placeholder="Choix 2">';
  
  clearTimeout(draftTimer);draftUserEdited=true;
