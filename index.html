@@ -992,7 +992,7 @@ html body.stash-feed-nav-hidden nav.bottomnav.confess-global-nav.stash-threads-n
    <div class="compose-bottom"><div class="compose-controls">
     <select class="field" id="postCategory" aria-label="Catégorie" style="display:none"><option value="confession">STASHion</option></select><div id="categoryScroller" class="publish-category-scroller" role="group" aria-label="Choisir une catégorie"></div>
     <label class="anon-label"><input type="checkbox" id="anonymous"> Publier anonymement</label>
-   </div><button class="primary" id="publishBtn">Publier ↗</button></div>
+   </div><button type="button" class="action" id="cancelEditPostBtn" hidden>Annuler</button><button class="primary" id="publishBtn">Publier ↗</button></div>
    <div class="compose-bottom" style="margin-top:9px"><small id="draftStatus" style="color:var(--muted);font-size:11px">Brouillon synchronisé avec ton compte</small><button type="button" class="action" id="clearDraft" style="padding:6px 8px">Effacer le brouillon</button></div>
   </section>
   <div class="feed-head"><h2 id="feedTitle">Accueil</h2><select id="sortSelect"><option value="new">Plus récents</option><option value="popular">Populaires</option></select></div>
@@ -1578,26 +1578,49 @@ async function deletePost(id){
  postsCache=postsCache.filter(p=>p.id!==id);
  toast('Publication supprimée définitivement.');await loadFeed();
 }
+let editingPostId=null,editingPostOriginalBody='';
+function cancelPostEdit(){
+ if(!editingPostId)return;
+ editingPostId=null;editingPostOriginalBody='';
+ $('postBody').value='';
+ $('publishBtn').textContent='Publier ↗';
+ $('cancelEditPostBtn').hidden=true;
+ $('composeTitle').textContent='Une chose à raconter ?';
+ $('composeSub').textContent='Connecte-toi pour publier ta confession.';
+ $('composer').classList.remove('stash-editing-post');
+}
 async function editPost(id){
  const post=postsCache.find(p=>p.id===id);
  if(!post||!session||post.author_profile_id!==session.user.id)return;
- const next=prompt('Modifie ta publication (5 000 caractères maximum) :',post.body);
- if(next===null)return;
- const body=next.trim();
- if(!body)return toast('Une publication ne peut pas être vide.');
- if(body.length>5000)return toast('Maximum 5 000 caractères.');
- if(body===post.body)return;
- const {data,error}=await db.from('posts').update({body,updated_at:new Date().toISOString()}).eq('id',id).eq('author_profile_id',session.user.id).select('id').maybeSingle();
- if(error){console.error(error);toast('Impossible de modifier ta publication.');return}
- if(!data){toast('Publication introuvable ou tu ne peux pas la modifier.');return}
- toast('Publication modifiée ✨');await loadFeed();
+ editingPostId=id;editingPostOriginalBody=post.body||'';
+ $('postBody').value=editingPostOriginalBody;
+ $('publishBtn').textContent='Enregistrer les modifications';
+ $('cancelEditPostBtn').hidden=false;
+ $('composeTitle').textContent='Modifier ta publication';
+ $('composeSub').textContent='Modifie ton texte puis enregistre les changements.';
+ $('composer').classList.add('stash-editing-post');
+ $('composer').scrollIntoView({behavior:'smooth',block:'center'});
+ setTimeout(()=>{$('postBody').focus();$('postBody').setSelectionRange($('postBody').value.length,$('postBody').value.length)},350);
 }
 $('togglePoll').onclick=()=>{$('pollComposer').hidden=!$('pollComposer').hidden;if(!$('pollComposer').hidden)saveDraft()};
 $('addPollOption').onclick=()=>{const inputs=document.querySelectorAll('.poll-option-input');if(inputs.length>=6)return toast('Maximum 6 choix.');const input=document.createElement('input');input.className='field poll-option-input';input.maxLength=160;input.placeholder='Choix '+(inputs.length+1);$('pollOptionInputs').appendChild(input);input.addEventListener('input',saveDraft)};
 $('removePoll').onclick=()=>{$('pollComposer').hidden=true;$('pollOptionInputs').innerHTML='<input class="field poll-option-input" maxlength="160" placeholder="Choix 1"><input class="field poll-option-input" maxlength="160" placeholder="Choix 2">';saveDraft()};
 $('pollOptionInputs').addEventListener('input',saveDraft);$('postBody').addEventListener('input',saveDraft);$('postCategory').addEventListener('change',saveDraft);$('anonymous').addEventListener('change',saveDraft);$('clearDraft').onclick=clearDraft;
+$('cancelEditPostBtn').onclick=cancelPostEdit;
 $('publishBtn').onclick=async()=>{
  if(!session){toast('Connecte-toi avant de publier.');return}
+ if(editingPostId){
+  const id=editingPostId,body=$('postBody').value.trim();
+  if(!body)return toast('Une publication ne peut pas être vide.');
+  if(body.length>5000)return toast('Maximum 5 000 caractères.');
+  if(body===editingPostOriginalBody){cancelPostEdit();return toast('Aucune modification à enregistrer.')}
+  $('publishBtn').disabled=true;
+  const {data,error}=await db.from('posts').update({body,updated_at:new Date().toISOString()}).eq('id',id).eq('author_profile_id',session.user.id).select('id').maybeSingle();
+  $('publishBtn').disabled=false;
+  if(error){console.error(error);toast('Impossible de modifier ta publication.');return}
+  if(!data){toast('Publication introuvable ou tu ne peux pas la modifier.');return}
+  cancelPostEdit();toast('Publication modifiée ✨');await loadFeed();return;
+ }
  const body=$('postBody').value.trim();if(!body)return toast('Écris quelque chose avant de publier.');
  if(body.length>5000)return toast('Maximum 5 000 caractères.');
  const options=$('pollComposer').hidden?[]:Array.from(document.querySelectorAll('.poll-option-input')).map(x=>x.value.trim()).filter(Boolean);
