@@ -1272,6 +1272,7 @@ async function loadFeed(reset=true){
  const myReactions=new Map(reactions.filter(r=>session&&r.user_id===session.user.id).map(r=>[r.post_id,r.reaction]));
  const bookmarked=new Set(marks.map(m=>m.post_id));
  if($('sortSelect')?.value==='popular')rows.sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0));
+ try{const hidden=new Set(JSON.parse(localStorage.getItem('stash_hidden_reported_posts')||'[]'));rows=rows.filter(p=>!hidden.has(p.id))}catch(e){}
  postsCache=rows;
  if(!rows.length){if(reset)$('feed').innerHTML="<div class='empty'>Aucune publication ici pour le moment.<br>À toi d'ouvrir le bal 👀</div>";renderLoadMoreButton();return}
  $('feed').innerHTML=rows.map(p=>{const category=p.categories?.label||'Discussion';return `<article class="post" data-post="${p.id}">
