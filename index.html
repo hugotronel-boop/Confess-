@@ -1599,6 +1599,9 @@ async function deletePost(id){
 async function editPost(id){
  const post=postsCache.find(p=>p.id===id);
  if(!post||!session||post.author_profile_id!==session.user.id)return;
+ try{
+  sessionStorage.setItem('stash_edit_post_'+id,JSON.stringify({id:post.id,body:post.body||'',is_anonymous:!!post.is_anonymous,author_profile_id:post.author_profile_id,category_id:post.category_id||null}));
+ }catch(error){console.warn('Copie temporaire du texte impossible:',error)}
  location.href='edit.html?id='+encodeURIComponent(id);
 }
 $('togglePoll').onclick=()=>{$('pollComposer').hidden=!$('pollComposer').hidden;if(!$('pollComposer').hidden)saveDraft()};
