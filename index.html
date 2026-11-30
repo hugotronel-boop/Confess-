@@ -269,7 +269,7 @@ header.top.stash-feed-top{height:154px!important;min-height:154px!important;posi
 .post-menu-wrap{position:absolute;right:0;top:0;z-index:8}
 .post-menu-trigger{width:34px;height:34px;border:0!important;border-radius:50%;background:transparent!important;color:#aaa!important;font-size:25px!important;line-height:1;letter-spacing:1px;padding:0 0 8px!important;display:grid;place-items:center}
 .post-menu-trigger:hover,.post-menu-trigger[aria-expanded="true"]{background:rgba(255,255,255,.1)!important;color:#fff!important}
-.post-menu-panel{display:none;position:absolute;right:0;top:38px;width:190px;padding:6px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(24,23,28,.98);box-shadow:0 14px 40px rgba(0,0,0,.5);backdrop-filter:blur(20px);z-index:20}
+.post-menu-panel{display:none;position:absolute;right:0;top:38px;width:190px;padding:7px;border:0!important;border-radius:22px;background:linear-gradient(145deg,rgba(235,255,245,.19),rgba(112,145,126,.13) 38%,rgba(12,25,20,.31) 100%),rgba(40,58,48,.20);box-shadow:0 18px 42px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(7px) saturate(1.75) brightness(1.08) url(#stash-liquid-glass-filter);backdrop-filter:blur(7px) saturate(1.75) brightness(1.08) url(#stash-liquid-glass-filter);isolation:isolate;overflow:hidden;z-index:20}
 .post-menu-panel.open{display:block}
 .post-menu-item{display:block;width:100%;padding:11px 12px;border:0!important;border-radius:9px;background:transparent!important;color:#f4f1f5!important;text-align:left;font-size:12px!important}
 .post-menu-item:hover{background:rgba(255,255,255,.09)!important}
@@ -295,6 +295,7 @@ header.top.stash-feed-top{height:154px!important;min-height:154px!important;posi
 }
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><filter id="stash-liquid-glass-filter" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="8" result="liquidNoise"/><feDisplacementMap in="SourceGraphic" in2="liquidNoise" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <style id="stash-no-input-zoom">
 /* iOS Safari : 16px minimum pour empêcher le zoom automatique au focus */
 input,textarea,select,[contenteditable="true"],[contenteditable=""]{font-size:16px!important}
