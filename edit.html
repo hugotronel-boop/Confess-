@@ -947,10 +947,17 @@ async function loadEditPost(){
  $('publishBtn').disabled=true;
  $('draftStatus').textContent='Récupération de ta publication…';
  if(!session){toast('Connecte-toi pour modifier cette publication.');location.href='auth.html';return}
- const {data:post,error}=await db.from('posts').select('id,body,is_anonymous,author_profile_id,category_id').eq('id',editingPostId).maybeSingle();
- if(error||!post){console.error('Chargement publication à modifier:',error);toast('Impossible de récupérer le texte de cette publication.');location.href='index.html';return}
+ let clickedPost=null;
+ try{
+  const raw=sessionStorage.getItem('stash_edit_post_'+editingPostId);
+  if(raw){const parsed=JSON.parse(raw);if(parsed&&parsed.id===editingPostId&&typeof parsed.body==='string')clickedPost=parsed}
+  sessionStorage.removeItem('stash_edit_post_'+editingPostId);
+ }catch(cacheError){console.warn('Lecture du post sélectionné impossible:',cacheError)}
+ const {data:dbPost,error}=await db.from('posts').select('id,body,is_anonymous,author_profile_id,category_id').eq('id',editingPostId).maybeSingle();
+ const post=clickedPost||dbPost;
+ if(!post||(!clickedPost&&error)){console.error('Chargement publication à modifier:',error);toast('Impossible de récupérer le texte de cette publication.');location.href='index.html';return}
  if(post.author_profile_id!==session.user.id){toast('Tu ne peux modifier que tes propres publications.');location.href='index.html';return}
- $('postBody').value=typeof post.body==='string'?post.body:'';
+ $('postBody').value=post.body;
  $('anonymous').checked=!!post.is_anonymous;
  const category=categories.find(item=>item.id===post.category_id);
  if(category){$('postCategory').value=category.slug;$('categoryScroller').querySelectorAll('[data-publish-category]').forEach(button=>button.classList.toggle('active',button.dataset.publishCategory===category.slug))}
