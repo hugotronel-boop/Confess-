@@ -1351,7 +1351,7 @@ async function loadFeed(reset=true){
   location.href=location.pathname+'?post='+encodeURIComponent(card.dataset.post);
  }));
  $('feed').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>toggleSave(b.dataset.save));
- $('feed').querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>reportPost(b.dataset.report));
+ $('feed').querySelectorAll('[data-report]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const id=b.dataset.report;const post=b.closest('.post');if(!post)return;document.querySelectorAll('.post-menu-panel.open').forEach(panel=>panel.classList.remove('open'));document.querySelectorAll('[data-post-menu]').forEach(trigger=>trigger.setAttribute('aria-expanded','false'));const oldMark=post.querySelector('.stash-report-bomb-mark');if(oldMark)oldMark.remove();const mark=document.createElement('span');mark.className='stash-report-bomb-mark';mark.setAttribute('aria-hidden','true');mark.innerHTML='<svg viewBox="0 0 24 24"><path d="M14.8 7.2 17 5l2 2-2.2 2.2"/><path d="m18.7 3.3 1-1M21 6h1.5M16.5 1.5V0"/><path d="M14.8 8.2a7.1 7.1 0 1 0 1 1l2-2-2-2-2 2Z"/><path d="M7.5 12.5c.6-1.6 1.7-2.5 3.3-2.8"/></svg>';post.appendChild(mark);setTimeout(()=>{mark.remove();reportPost(id)},420)});
  $('feed').querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>sharePost(b.dataset.share));
  // STASH : gestion robuste du bouton Modifier (menu de publication).
  if(!window.stashEditPostClickHandler){
@@ -2121,4 +2121,11 @@ input,textarea,select,[contenteditable="true"],[contenteditable=""],[role="textb
  </filter>
 </svg>
 
+<style id="stash-report-bomb-animation">
+.post{position:relative}
+.stash-report-bomb-mark{position:absolute;z-index:150;top:14px;right:54px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(255,132,157,.16);box-shadow:0 0 22px rgba(255,105,145,.25);pointer-events:none;animation:stash-report-bomb-pop .42s cubic-bezier(.16,.9,.25,1.3) both}
+.stash-report-bomb-mark svg{width:21px;height:21px;fill:none;stroke:#ff9caf;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@keyframes stash-report-bomb-pop{0%{opacity:0;transform:scale(.25) rotate(-35deg)}65%{opacity:1;transform:scale(1.2) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.stash-report-bomb-mark{animation:none}}
+</style>
 </body></html>
