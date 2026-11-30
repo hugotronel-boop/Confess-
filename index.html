@@ -1599,7 +1599,7 @@ async function deletePost(id){
 async function editPost(id){
  const post=postsCache.find(p=>p.id===id);
  if(!post||!session||post.author_profile_id!==session.user.id)return;
- location.href='publish.html?edit='+encodeURIComponent(id);
+ location.href='edit.html?id='+encodeURIComponent(id);
 }
 $('togglePoll').onclick=()=>{$('pollComposer').hidden=!$('pollComposer').hidden;if(!$('pollComposer').hidden)saveDraft()};
 $('addPollOption').onclick=()=>{const inputs=document.querySelectorAll('.poll-option-input');if(inputs.length>=6)return toast('Maximum 6 choix.');const input=document.createElement('input');input.className='field poll-option-input';input.maxLength=160;input.placeholder='Choix '+(inputs.length+1);$('pollOptionInputs').appendChild(input);input.addEventListener('input',saveDraft)};
@@ -1825,7 +1825,7 @@ Promise.race([Promise.all([document.fonts.load('800 100px Poppins'),document.fon
 <script id="stash-nav-current-page">
 (()=>{const nav=document.querySelector('.confess-global-nav');if(!nav)return;
 const file=(location.pathname.split('/').pop()||'index.html').toLowerCase();
-const map={'index.html':'home','messages.html':'messages','publish.html':'publish','notifications.html':'notifications','explore.html':'home','profile.html':'profile','settings.html':'profile','member.html':'profile','admin.html':'profile','moderation.html':'profile','appeals.html':'profile','sanctions.html':'profile'};
+const map={'index.html':'home','messages.html':'messages','publish.html':'publish','edit.html':'publish','notifications.html':'notifications','explore.html':'home','profile.html':'profile','settings.html':'profile','member.html':'profile','admin.html':'profile','moderation.html':'profile','appeals.html':'profile','sanctions.html':'profile'};
 const current=map[file]||'home';
 nav.querySelectorAll('a[data-nav]').forEach(a=>{const active=a.dataset.nav===current;a.classList.toggle('stash-nav-current',active);a.classList.toggle('stash-bubble-active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 })();
