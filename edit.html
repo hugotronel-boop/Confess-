@@ -970,7 +970,7 @@ async function loadEditPost(){
  if(heading)heading.textContent='Modifier la publication';
  $('publishBtn').textContent='Enregistrer les modifications';
  $('postBody').placeholder='Modifie ta publication…';
- $('postBody').focus({preventScroll:true});
+
 }
 function updateCategoryUI(){
  $('categories').querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('active',(b.dataset.cat||'')===(currentCategory||'')));
@@ -1149,39 +1149,30 @@ $('removePoll').onclick=()=>{if(editingPollExists)return toast('Pour conserver l
 $('pollOptionInputs').addEventListener('input',saveDraft);$('postBody').addEventListener('input',saveDraft);$('postCategory').addEventListener('change',saveDraft);$('anonymous').addEventListener('change',saveDraft);$('clearDraft').onclick=clearDraft;
 $('cancelPublish').onclick=()=>location.href='index.html?post='+encodeURIComponent(editingPostId);
 $('publishBtn').onclick=async()=>{
- // Revalide la session au clic si le chargement initial n'est pas terminé.
  if(!session){try{await loadSession()}catch(error){console.error('Vérification de session impossible:',error)}}
  if(!session){toast('Ta connexion a expiré. Reconnecte-toi puis réessaie.');return}
- const body=$('postBody').value.trim();if(!body)return toast('Écris quelque chose avant de publier.');
+ const body=$('postBody').value.trim();if(!body)return toast('Écris quelque chose avant d’enregistrer.');
  if(body.length>5000)return toast('Maximum 5 000 caractères.');
  const optionInputs=Array.from(document.querySelectorAll('.poll-option-input'));
  const options=(editingPollExists||!$('pollComposer').hidden)?optionInputs.map(input=>({id:input.dataset.optionId||null,label:input.value.trim()})).filter(option=>option.label):[];
  if((editingPollExists||!$('pollComposer').hidden)&&(options.length<2||options.length>6))return toast('Un sondage doit avoir entre 2 et 6 choix.');
- {
-  $('publishBtn').disabled=true;
-  if(editingPollExists){
-   const {error:pollUpdateError}=await db.rpc('update_confess_poll',{p_post_id:editingPostId,p_options:options});
-   if(pollUpdateError){$('publishBtn').disabled=false;console.error(pollUpdateError);toast('Sondage non modifié : '+pollUpdateError.message);return}
-  }else if(options.length){
-   const {error:pollCreateError}=await db.rpc('create_confess_poll',{p_post_id:editingPostId,p_options:options.map(option=>option.label)});
-   if(pollCreateError){$('publishBtn').disabled=false;console.error(pollCreateError);toast('Sondage non créé : '+pollCreateError.message);return}
-  }
-  const category=categories.find(item=>item.slug===$('postCategory').value);
-  const changes={body,is_anonymous:$('anonymous').checked,updated_at:new Date().toISOString()};
-  if(category)changes.category_id=category.id;
-  const {data,error}=await db.from('posts').update(changes).eq('id',editingPostId).eq('author_profile_id',session.user.id).select('id').maybeSingle();
-  $('publishBtn').disabled=false;
-  if(error){console.error(error);toast('Modification impossible : '+error.message);return}
-  if(!data){toast('Publication introuvable ou tu ne peux pas la modifier.');return}
-  clearTimeout(draftTimer);
-  const key=draftKey();if(key){try{localStorage.removeItem(key)}catch(error){console.warn(error)}}
-  await deleteCloudDraft();
-  location.replace('index.html?post='+encodeURIComponent(editingPostId)+'&updated=1');
-  return;
+ $('publishBtn').disabled=true;
+ if(editingPollExists){
+  const {error:pollUpdateError}=await db.rpc('update_confess_poll',{p_post_id:editingPostId,p_options:options});
+  if(pollUpdateError){$('publishBtn').disabled=false;console.error(pollUpdateError);toast('Sondage non modifié : '+pollUpdateError.message);return}
+ }else if(options.length){
+  const {error:pollCreateError}=await db.rpc('create_confess_poll',{p_post_id:editingPostId,p_options:options.map(option=>option.label)});
+  if(pollCreateError){$('publishBtn').disabled=false;console.error(pollCreateError);toast('Sondage non créé : '+pollCreateError.message);return}
  }
-
-  return;
-}
+ const category=categories.find(item=>item.slug===$('postCategory').value);
+ const changes={body,is_anonymous:$('anonymous').checked,updated_at:new Date().toISOString()};
+ if(category)changes.category_id=category.id;
+ const {data,error}=await db.from('posts').update(changes).eq('id',editingPostId).eq('author_profile_id',session.user.id).select('id').maybeSingle();
+ $('publishBtn').disabled=false;
+ if(error){console.error(error);toast('Modification impossible : '+error.message);return}
+ if(!data){toast('Publication introuvable ou tu ne peux pas la modifier.');return}
+ location.replace('index.html?post='+encodeURIComponent(editingPostId)+'&updated=1');
+};
 $('sendComment').onclick=async()=>{if(!session)return toast('Connecte-toi pour répondre.');const body=$('commentBody').value.trim();if(!body)return toast('Écris une réponse.');const {error}=await db.rpc('create_confess_comment',{p_post_id:activePost,p_body:body,p_is_anonymous:$('commentAnonymous').checked,p_parent_comment_id:activeReply});if(error){toast('Réponse impossible : '+error.message);return}$('commentBody').value='';$('commentAnonymous').checked=false;activeReply=null;$('replyingBar').classList.remove('show');$('commentBody').placeholder='Écris une réponse…';openComments(activePost);loadFeed()};
 $('cancelReply').onclick=()=>{activeReply=null;$('replyingBar').classList.remove('show');$('commentBody').placeholder='Écris une réponse…'}
 document.querySelectorAll('[data-comment-sort]').forEach(b=>b.onclick=()=>{activeCommentSort=b.dataset.commentSort;updateCommentSortUI();openComments(activePost)});
