@@ -808,7 +808,9 @@ const KEY='sb_publishable_QTzVtS2OeSMsL6lHZZ1WLA_BnGPLpy3';
 const db=window.supabase.createClient(URL,KEY);
 const $=id=>document.getElementById(id);
 let session=null,profile=null,categories=[],currentCategory=null,currentSearch='',currentVisibility='all',currentFeed='all',savedOnly=false,activePost=null,postsCache=[],feedOffset=0,feedHasMore=true;
-let editingPostId=new URLSearchParams(location.search).get('edit');
+const publishParams=new URLSearchParams(location.search);
+let editingPostId=publishParams.has('new')?null:publishParams.get('edit');
+if(publishParams.has('new'))history.replaceState({},'',location.pathname+location.hash);
 let editingPollExists=false;
 function draftKey(){return session?.user?.id?'confess_draft_'+session.user.id:null}
 function updateDraftStatus(message){const el=$('draftStatus');if(el)el.textContent=message}
@@ -1200,11 +1202,11 @@ document.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{
  currentFeed=b.dataset.feed;savedOnly=false;updateCategoryUI();loadFeed();
 });
 $('profileNav').onclick=()=>location.href=session?'profile.html':'auth.html';
-$('publishNav').onclick=()=>location.href=session?'publish.html':'auth.html';
+$('publishNav').onclick=()=>location.href=session?'publish.html?new=1':'auth.html';
 $('mobileHome').onclick=()=>location.href='index.html';
 $('mobileExplore').onclick=()=>location.href='explore.html';
 $('exploreNav').onclick=()=>$('mobileExplore').click();
-$('mobileWrite').onclick=()=>location.href=session?'publish.html':'auth.html';
+$('mobileWrite').onclick=()=>location.href=session?'publish.html?new=1':'auth.html';
 $('mobileProfile').onclick=()=>$('profileNav').click();
 db.auth.onAuthStateChange((event,nextSession)=>{
  // Le callback Auth reste synchrone : les appels Supabase sont différés
