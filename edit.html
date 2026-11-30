@@ -941,36 +941,40 @@ async function loadSession(){
  loadNotificationCount();startNotificationRealtime();
 }
 async function loadCategories(){const {data,error}=await db.from('categories').select('id,slug,label,sort_order').eq('is_active',true).order('sort_order');if(error){console.error(error);return}categories=data||[];$('categories').innerHTML='<button class="cat active" data-cat="">✨ Tout voir</button>'+categories.map(c=>`<button class="cat" data-cat="${esc(c.slug)}"># ${esc(c.label)}</button>`).join('');$('postCategory').innerHTML=categories.map(c=>`<option value="${esc(c.slug)}">${esc(c.label)}</option>`).join('');$('categoryScroller').innerHTML=categories.map((c,i)=>`<button type="button" class="publish-category-chip${i===0?' active':''}" data-publish-category="${esc(c.slug)}">${esc(c.label)}</button>`).join('');$('categoryScroller').querySelectorAll('[data-publish-category]').forEach(b=>b.addEventListener('click',()=>{$('postCategory').value=b.dataset.publishCategory;$('categoryScroller').querySelectorAll('[data-publish-category]').forEach(x=>x.classList.toggle('active',x===b));saveDraft()}));$('categories').querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{currentCategory=b.dataset.cat||null;savedOnly=false;updateCategoryUI();loadFeed()}))}
+let editPostLoaded=false;
 async function loadEditPost(){
  if(!editingPostId)return;
+ $('publishBtn').disabled=true;
+ $('draftStatus').textContent='Récupération de ta publication…';
  if(!session){toast('Connecte-toi pour modifier cette publication.');location.href='auth.html';return}
  const {data:post,error}=await db.from('posts').select('id,body,is_anonymous,author_profile_id,category_id').eq('id',editingPostId).maybeSingle();
- if(error||!post){console.error('Chargement publication à modifier:',error);toast('Publication introuvable.');location.href='index.html';return}
+ if(error||!post){console.error('Chargement publication à modifier:',error);toast('Impossible de récupérer le texte de cette publication.');location.href='index.html';return}
  if(post.author_profile_id!==session.user.id){toast('Tu ne peux modifier que tes propres publications.');location.href='index.html';return}
- $('postBody').value=post.body||'';
+ $('postBody').value=typeof post.body==='string'?post.body:'';
  $('anonymous').checked=!!post.is_anonymous;
  const category=categories.find(item=>item.id===post.category_id);
  if(category){$('postCategory').value=category.slug;$('categoryScroller').querySelectorAll('[data-publish-category]').forEach(button=>button.classList.toggle('active',button.dataset.publishCategory===category.slug))}
  const {data:poll,error:pollError}=await db.from('polls').select('post_id,closes_at').eq('post_id',editingPostId).maybeSingle();
- if(pollError){console.error('Chargement sondage:',pollError);toast('Impossible de charger le sondage.');return}
+ if(pollError){console.error('Chargement sondage:',pollError);toast('Impossible de charger le sondage.');location.href='index.html';return}
  if(poll){
   editingPollExists=true;
   const {data:options,error:optionsError}=await db.from('poll_options').select('id,label,sort_order').eq('post_id',editingPostId).order('sort_order',{ascending:true});
-  if(optionsError){console.error('Chargement choix du sondage:',optionsError);toast('Impossible de charger les choix du sondage.');return}
+  if(optionsError){console.error('Chargement choix du sondage:',optionsError);toast('Impossible de charger les choix du sondage.');location.href='index.html';return}
   $('pollOptionInputs').innerHTML=(options||[]).map((option,index)=>'<input class="field poll-option-input" maxlength="160" placeholder="Choix '+(index+1)+'" data-option-id="'+esc(option.id)+'" value="'+esc(option.label)+'">').join('');
   $('pollComposer').hidden=false;
   $('removePoll').hidden=true;
-  $('draftStatus').textContent=poll.closes_at&&new Date(poll.closes_at)<=new Date()?'Modification du sondage clôturé':'Modification de la publication et de son sondage';
+  $('draftStatus').textContent=poll.closes_at&&new Date(poll.closes_at)<=new Date()?'Modification du sondage clôturé':'Publication récupérée · sondage inclus';
  }else{
   editingPollExists=false;
   $('pollComposer').hidden=true;
-  $('draftStatus').textContent='Modification de la publication';
+  $('draftStatus').textContent='Publication récupérée · tu peux modifier ton texte';
  }
  const heading=document.querySelector('.publish-compose-header>strong');
  if(heading)heading.textContent='Modifier la publication';
  $('publishBtn').textContent='Enregistrer les modifications';
  $('postBody').placeholder='Modifie ta publication…';
-
+ editPostLoaded=true;
+ $('publishBtn').disabled=false;
 }
 function updateCategoryUI(){
  $('categories').querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('active',(b.dataset.cat||'')===(currentCategory||'')));
@@ -1141,7 +1145,7 @@ async function deletePost(id){
 async function editPost(id){
  const post=postsCache.find(p=>p.id===id);
  if(!post||!session||post.author_profile_id!==session.user.id)return;
- location.href='publish.html?edit='+encodeURIComponent(id);
+ location.href='edit.html?id='+encodeURIComponent(id);
 }
 let selectedAudience='public';const audienceNames={public:'Tout le monde',followers:'Mes abonnés'};$('toggleAudience').onclick=()=>{const menu=$('audienceMenu');menu.hidden=!menu.hidden;$('toggleAudience').setAttribute('aria-expanded',String(!menu.hidden))};$('audienceMenu').addEventListener('click',event=>{const choice=event.target.closest('[data-audience]');if(!choice)return;selectedAudience=choice.dataset.audience;$('audienceLabel').textContent=audienceNames[selectedAudience];$('audienceMenu').hidden=true;$('toggleAudience').setAttribute('aria-expanded','false')});document.addEventListener('click',event=>{if(!event.target.closest('.audience-control')){$('audienceMenu').hidden=true;$('toggleAudience').setAttribute('aria-expanded','false')}});$('togglePoll').onclick=()=>{$('pollComposer').hidden=!$('pollComposer').hidden;if(!$('pollComposer').hidden&&!editingPostId)saveDraft()};
 $('addPollOption').onclick=()=>{const inputs=document.querySelectorAll('.poll-option-input');if(inputs.length>=6)return toast('Maximum 6 choix.');const input=document.createElement('input');input.className='field poll-option-input';input.maxLength=160;input.placeholder='Choix '+(inputs.length+1);$('pollOptionInputs').appendChild(input);input.addEventListener('input',saveDraft)};
