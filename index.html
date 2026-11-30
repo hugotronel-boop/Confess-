@@ -2082,4 +2082,40 @@ input,textarea,select,[contenteditable="true"],[contenteditable=""],[role="textb
  -webkit-touch-callout:default!important;
 }
 </style>
+
+<style id="stash-post-menu-liquid-glass">
+/* Menu des publications : verre léger, sans contour, avec réfraction progressive. */
+#feed .post-menu-panel{
+  border:0!important;outline:0!important;
+  background:rgba(15,15,20,.20)!important;
+  background-image:linear-gradient(135deg,rgba(255,255,255,.105),rgba(255,255,255,.025) 58%,rgba(255,108,171,.035))!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.09)!important;
+  -webkit-backdrop-filter:blur(2px) saturate(155%)!important;
+  backdrop-filter:blur(2px) saturate(155%)!important;
+  transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1),background .2s ease!important;
+  transform-origin:top right;
+}
+#feed .post-menu-panel.open{animation:stash-menu-glass-in .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes stash-menu-glass-in{
+  from{opacity:0;transform:translateY(-4px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+#feed .post-menu-item{border:0!important;background:transparent!important;border-radius:9px!important}
+#feed .post-menu-item:hover,#feed .post-menu-item:focus-visible{background:rgba(255,255,255,.10)!important}
+#feed .post-menu-separator{background:rgba(255,255,255,.10)!important}
+@supports (backdrop-filter:url("#stash-menu-refraction")){
+  #feed .post-menu-panel{
+    -webkit-backdrop-filter:url("#stash-menu-refraction") blur(2px) saturate(155%)!important;
+    backdrop-filter:url("#stash-menu-refraction") blur(2px) saturate(155%)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){#feed .post-menu-panel{animation:none!important;transition:none!important}}
+</style>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden;pointer-events:none">
+ <filter id="stash-menu-refraction" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency=".018 .024" numOctaves="2" seed="8" result="glassNoise"/>
+  <feDisplacementMap in="SourceGraphic" in2="glassNoise" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+ </filter>
+</svg>
+
 </body></html>
