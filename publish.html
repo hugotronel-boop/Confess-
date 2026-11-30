@@ -810,9 +810,7 @@ const $=id=>document.getElementById(id);
 let session=null,profile=null,categories=[],currentCategory=null,currentSearch='',currentVisibility='all',currentFeed='all',savedOnly=false,activePost=null,postsCache=[],feedOffset=0,feedHasMore=true;
 const publishParams=new URLSearchParams(location.search);
 const startFreshComposer=publishParams.has('new');
-let editingPostId=startFreshComposer?null:publishParams.get('edit');
-if(publishParams.has('new'))history.replaceState({},'',location.pathname+location.hash);
-let editingPollExists=false;
+const editingPostId=null;
 function draftKey(){return session?.user?.id?'confess_draft_'+session.user.id:null}
 function updateDraftStatus(message){const el=$('draftStatus');if(el)el.textContent=message}
 let draftTimer=null,draftCloudLoaded=false,draftUserEdited=false,draftLoadedForUser=null,draftWriteQueue=Promise.resolve();
@@ -933,37 +931,6 @@ function startNotificationRealtime(){
 function setUser(){const name=profile?.username||session?.user?.email?.split('@')[0]||'membre';$('userAvatar').innerHTML=profile?.avatar_path?'<img alt="Photo de profil" src="'+esc(db.storage.from('confess-avatars').getPublicUrl(profile.avatar_path).data.publicUrl)+'">':esc(name[0].toUpperCase());const avatar=$('composeAvatar');avatar.textContent=name[0].toUpperCase();avatar.innerHTML='';if(profile?.avatar_path){const {data}=db.storage.from('confess-avatars').getPublicUrl(profile.avatar_path);avatar.innerHTML='<img alt="Photo de profil" src="'+esc(data.publicUrl)+'">'}else{avatar.textContent=name[0].toUpperCase()}$('composeTitle').textContent='@'+name;$('composeSub').textContent=session?'Publier sur STASH':'Connecte-toi pour publier';$('authBtn').textContent=session?'Mon compte':'Se connecter';if(!session)updateDraftStatus('Connecte-toi pour synchroniser tes brouillons')}
 async function loadSession(){const {data}=await db.auth.getSession();session=data.session;profile=null;if(session){const {data:p}=await db.from('profiles').select('username,avatar_path').eq('id',session.user.id).maybeSingle();profile=p}setUser();if(session){if(draftLoadedForUser!==session.user.id){draftLoadedForUser=session.user.id;if(startFreshComposer){draftCloudLoaded=true;draftUserEdited=false;updateDraftStatus('Nouvelle publication · aucun ancien brouillon chargé')}else{await restoreDraft()}}}else{draftLoadedForUser=null;draftCloudLoaded=false}loadNotificationCount();startNotificationRealtime()}
 async function loadCategories(){const {data,error}=await db.from('categories').select('id,slug,label,sort_order').eq('is_active',true).order('sort_order');if(error){console.error(error);return}categories=data||[];$('categories').innerHTML='<button class="cat active" data-cat="">✨ Tout voir</button>'+categories.map(c=>`<button class="cat" data-cat="${esc(c.slug)}"># ${esc(c.label)}</button>`).join('');$('postCategory').innerHTML=categories.map(c=>`<option value="${esc(c.slug)}">${esc(c.label)}</option>`).join('');$('categoryScroller').innerHTML=categories.map((c,i)=>`<button type="button" class="publish-category-chip${i===0?' active':''}" data-publish-category="${esc(c.slug)}">${esc(c.label)}</button>`).join('');$('categoryScroller').querySelectorAll('[data-publish-category]').forEach(b=>b.addEventListener('click',()=>{$('postCategory').value=b.dataset.publishCategory;$('categoryScroller').querySelectorAll('[data-publish-category]').forEach(x=>x.classList.toggle('active',x===b));saveDraft()}));$('categories').querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{currentCategory=b.dataset.cat||null;savedOnly=false;updateCategoryUI();loadFeed()}))}
-async function loadEditPost(){
- if(startFreshComposer||!editingPostId)return;
- if(!session){toast('Connecte-toi pour modifier cette publication.');location.href='auth.html';return}
- const {data:post,error}=await db.from('posts').select('id,body,is_anonymous,author_profile_id,category_id').eq('id',editingPostId).maybeSingle();
- if(error||!post){console.error('Chargement publication à modifier:',error);toast('Publication introuvable.');location.href='index.html';return}
- if(post.author_profile_id!==session.user.id){toast('Tu ne peux modifier que tes propres publications.');location.href='index.html';return}
- $('postBody').value=post.body||'';
- $('anonymous').checked=!!post.is_anonymous;
- const category=categories.find(item=>item.id===post.category_id);
- if(category){$('postCategory').value=category.slug;$('categoryScroller').querySelectorAll('[data-publish-category]').forEach(button=>button.classList.toggle('active',button.dataset.publishCategory===category.slug))}
- const {data:poll,error:pollError}=await db.from('polls').select('post_id,closes_at').eq('post_id',editingPostId).maybeSingle();
- if(pollError){console.error('Chargement sondage:',pollError);toast('Impossible de charger le sondage.');return}
- if(poll){
-  editingPollExists=true;
-  const {data:options,error:optionsError}=await db.from('poll_options').select('id,label,sort_order').eq('post_id',editingPostId).order('sort_order',{ascending:true});
-  if(optionsError){console.error('Chargement choix du sondage:',optionsError);toast('Impossible de charger les choix du sondage.');return}
-  $('pollOptionInputs').innerHTML=(options||[]).map((option,index)=>'<input class="field poll-option-input" maxlength="160" placeholder="Choix '+(index+1)+'" data-option-id="'+esc(option.id)+'" value="'+esc(option.label)+'">').join('');
-  $('pollComposer').hidden=false;
-  $('removePoll').hidden=true;
-  $('draftStatus').textContent=poll.closes_at&&new Date(poll.closes_at)<=new Date()?'Modification du sondage clôturé':'Modification de la publication et de son sondage';
- }else{
-  editingPollExists=false;
-  $('pollComposer').hidden=true;
-  $('draftStatus').textContent='Modification de la publication';
- }
- const heading=document.querySelector('.publish-compose-header>strong');
- if(heading)heading.textContent='Modifier la publication';
- $('publishBtn').textContent='Enregistrer les modifications';
- $('postBody').placeholder='Modifie ta publication…';
- $('postBody').focus({preventScroll:true});
-}
 function updateCategoryUI(){
  $('categories').querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('active',(b.dataset.cat||'')===(currentCategory||'')));
  $('feedTitle').textContent=savedOnly?'Publications enregistrées':currentFeed==='following'?'Fil de tes abonnements':currentCategory?'# '+(categories.find(c=>c.slug===currentCategory)?.label||'Thème'):currentSearch?'Résultats de recherche':'Le fil STASH';
@@ -1141,47 +1108,26 @@ $('removePoll').onclick=()=>{if(editingPollExists)return toast('Pour conserver l
 $('pollOptionInputs').addEventListener('input',saveDraft);$('postBody').addEventListener('input',saveDraft);$('postCategory').addEventListener('change',saveDraft);$('anonymous').addEventListener('change',saveDraft);$('clearDraft').onclick=clearDraft;
 $('cancelPublish').onclick=()=>location.href='index.html';
 $('publishBtn').onclick=async()=>{
- // Revalide la session au clic si le chargement initial n'est pas terminé.
  if(!session){try{await loadSession()}catch(error){console.error('Vérification de session impossible:',error)}}
  if(!session){toast('Ta connexion a expiré. Reconnecte-toi puis réessaie.');return}
  const body=$('postBody').value.trim();if(!body)return toast('Écris quelque chose avant de publier.');
  if(body.length>5000)return toast('Maximum 5 000 caractères.');
- const optionInputs=Array.from(document.querySelectorAll('.poll-option-input'));
- const options=(editingPollExists||!$('pollComposer').hidden)?optionInputs.map(input=>({id:input.dataset.optionId||null,label:input.value.trim()})).filter(option=>option.label):[];
- if((editingPollExists||!$('pollComposer').hidden)&&(options.length<2||options.length>6))return toast('Un sondage doit avoir entre 2 et 6 choix.');
- if(editingPostId){
-  $('publishBtn').disabled=true;
-  if(editingPollExists){
-   const {error:pollUpdateError}=await db.rpc('update_confess_poll',{p_post_id:editingPostId,p_options:options});
-   if(pollUpdateError){$('publishBtn').disabled=false;console.error(pollUpdateError);toast('Sondage non modifié : '+pollUpdateError.message);return}
-  }else if(options.length){
-   const {error:pollCreateError}=await db.rpc('create_confess_poll',{p_post_id:editingPostId,p_options:options.map(option=>option.label)});
-   if(pollCreateError){$('publishBtn').disabled=false;console.error(pollCreateError);toast('Sondage non créé : '+pollCreateError.message);return}
-  }
-  const category=categories.find(item=>item.slug===$('postCategory').value);
-  const changes={body,is_anonymous:$('anonymous').checked,updated_at:new Date().toISOString()};
-  if(category)changes.category_id=category.id;
-  const {data,error}=await db.from('posts').update(changes).eq('id',editingPostId).eq('author_profile_id',session.user.id).select('id').maybeSingle();
-  $('publishBtn').disabled=false;
-  if(error){console.error(error);toast('Modification impossible : '+error.message);return}
-  if(!data){toast('Publication introuvable ou tu ne peux pas la modifier.');return}
-  clearTimeout(draftTimer);
-  const key=draftKey();if(key){try{localStorage.removeItem(key)}catch(error){console.warn(error)}}
-  await deleteCloudDraft();
-  location.replace('index.html?post='+encodeURIComponent(editingPostId)+'&updated=1');
-  return;
- }
+ const options=!$('pollComposer').hidden?Array.from(document.querySelectorAll('.poll-option-input')).map(input=>input.value.trim()).filter(Boolean):[];
+ if(!$('pollComposer').hidden&&(options.length<2||options.length>6))return toast('Un sondage doit avoir entre 2 et 6 choix.');
  $('publishBtn').disabled=true;
  const {data:postId,error}=await db.rpc('create_confess_post',{p_body:body,p_category_slug:$('postCategory').value,p_is_anonymous:$('anonymous').checked,p_audience:selectedAudience});
  if(error){$('publishBtn').disabled=false;toast('Publication impossible : '+error.message);return}
- if(!$('pollComposer').hidden){const poll=await db.rpc('create_confess_poll',{p_post_id:postId,p_options:options.map(option=>option.label)});if(poll.error){$('publishBtn').disabled=false;toast('Publication créée, mais sondage impossible : '+poll.error.message);return}}
- $('publishBtn').disabled=false;$('postBody').value='';$('anonymous').checked=false;$('pollComposer').hidden=true;$('pollOptionInputs').innerHTML='<input class="field poll-option-input" maxlength="160" placeholder="Choix 1"><input class="field poll-option-input" maxlength="160" placeholder="Choix 2">';
- 
+ if(!$('pollComposer').hidden){
+  const poll=await db.rpc('create_confess_poll',{p_post_id:postId,p_options:options});
+  if(poll.error){$('publishBtn').disabled=false;toast('Publication créée, mais sondage impossible : '+poll.error.message);return}
+ }
+ $('publishBtn').disabled=false;$('postBody').value='';$('anonymous').checked=false;$('pollComposer').hidden=true;
+ $('pollOptionInputs').innerHTML='<input class="field poll-option-input" maxlength="160" placeholder="Choix 1"><input class="field poll-option-input" maxlength="160" placeholder="Choix 2">';
  clearTimeout(draftTimer);draftUserEdited=true;
  const key=draftKey();if(key){try{localStorage.removeItem(key)}catch(error){console.warn(error)}}
  await deleteCloudDraft();draftUserEdited=false;updateDraftStatus('Aucun brouillon en attente');currentCategory=null;updateCategoryUI();
- location.href='index.html?newpost='+encodeURIComponent(postId)+'&published=1'
-}
+ location.href='index.html?newpost='+encodeURIComponent(postId)+'&published=1';
+};
 $('sendComment').onclick=async()=>{if(!session)return toast('Connecte-toi pour répondre.');const body=$('commentBody').value.trim();if(!body)return toast('Écris une réponse.');const {error}=await db.rpc('create_confess_comment',{p_post_id:activePost,p_body:body,p_is_anonymous:$('commentAnonymous').checked,p_parent_comment_id:activeReply});if(error){toast('Réponse impossible : '+error.message);return}$('commentBody').value='';$('commentAnonymous').checked=false;activeReply=null;$('replyingBar').classList.remove('show');$('commentBody').placeholder='Écris une réponse…';openComments(activePost);loadFeed()};
 $('cancelReply').onclick=()=>{activeReply=null;$('replyingBar').classList.remove('show');$('commentBody').placeholder='Écris une réponse…'}
 document.querySelectorAll('[data-comment-sort]').forEach(b=>b.onclick=()=>{activeCommentSort=b.dataset.commentSort;updateCommentSortUI();openComments(activePost)});
@@ -1217,7 +1163,7 @@ db.auth.onAuthStateChange((event,nextSession)=>{
  if(nextSession){session=nextSession;setUser()}
  setTimeout(()=>{loadSession().then(()=>loadFeed()).catch(error=>{console.error('Erreur de session STASH:',error);toast("Impossible de vérifier la connexion.")})},0);
 });
-(async()=>{await loadSession();await loadCategories();await loadEditPost();await loadFeed()})();
+(async()=>{await loadSession();await loadCategories();await loadFeed()})();
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('STASH SW:',e)));}</script>
