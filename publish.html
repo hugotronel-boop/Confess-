@@ -1168,7 +1168,7 @@ $('publishBtn').onclick=async()=>{
   clearTimeout(draftTimer);
   const key=draftKey();if(key){try{localStorage.removeItem(key)}catch(error){console.warn(error)}}
   await deleteCloudDraft();
-  location.href='index.html?post='+encodeURIComponent(editingPostId)+'&updated=1';
+  location.replace('index.html?post='+encodeURIComponent(editingPostId)+'&updated=1');
   return;
  }
  $('publishBtn').disabled=true;
