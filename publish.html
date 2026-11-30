@@ -880,6 +880,7 @@ async function restoreDraft(){
  }else updateDraftStatus('Brouillon retrouvé depuis ton compte ☁️');
 }
 function saveDraft(){
+ if(editingPostId)return;
  const key=draftKey();if(!key)return;
  draftUserEdited=true;clearTimeout(draftTimer);
  const body=$('postBody').value.trim();
