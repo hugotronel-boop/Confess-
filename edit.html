@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100e1b"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg"><title>STASH — Modifier</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script><script src="./mfa-guard.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+
+
+<style id="stash-custom-logo">
+.stash-brand-image{width:38px;height:38px;object-fit:contain;display:block;flex:0 0 auto}
+.feed-logo-image{width:36px;height:36px}
+.auth-brand-image{width:34px;height:34px}
+.messages-brand{display:flex;align-items:center;gap:12px}.messages-brand h1{margin:0}
+</style>
+
+
+
+
+
+<style id="stash-pure-black-background">
+html,body{background:#000!important;background-image:none!important}body{background:#000!important;background-image:none!important}body::before,body::after{content:none!important;display:none!important;background:none!important;box-shadow:none!important}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+:root{color-scheme:dark;--bg:#100e1b;--panel:#1b1830;--panel2:#24203b;--muted:#aaa5c0;--pink:#ff5ba7;--orange:#ff9b5b;--line:#39334f;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,system-ui,-apple-system,sans-serif;padding-bottom:90px}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.top{position:sticky;top:0;z-index:10;background:#100e1beF;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff12;padding:13px max(16px,calc((100vw - 1080px)/2));display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}.mark{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--pink),var(--orange));display:grid;place-items:center;font-weight:950;font-size:21px;color:#201326}.brand strong{letter-spacing:2px;font-size:20px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:0}
+.topright{display:flex;gap:9px;align-items:center}.msgbtn{border:1px solid var(--line);background:var(--panel);color:#eee;border-radius:30px;padding:9px 12px;font-size:16px}.bell{position:relative;border:1px solid var(--line);background:var(--panel);color:#eee;border-radius:30px;padding:9px 12px;font-size:16px}.bell-count{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:20px;background:var(--pink);color:#241326;font-size:10px;font-weight:900;display:grid;place-items:center;padding:0 4px}.bell-count[hidden]{display:none}.pill{border:1px solid var(--line);background:var(--panel);color:#eee;border-radius:30px;padding:9px 13px;font-size:12px}.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ff5ba7,#8f6bff);display:grid;place-items:center;font-weight:800}
+.layout{width:min(1080px,100%);margin:0 auto;padding:22px 16px;display:grid;grid-template-columns:220px minmax(0,1fr) 220px;gap:20px}
+.side{position:sticky;top:82px;align-self:start}.sidecard,.composer,.post,.welcome,.rightcard{background:var(--panel);border:1px solid #ffffff12;border-radius:21px;padding:17px}.side-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.3px;margin:4px 8px 12px}
+.navitem{width:100%;border:0;background:transparent;color:#ddd8eb;text-align:left;padding:11px 12px;border-radius:12px;display:flex;gap:11px;align-items:center;font-size:14px}.navitem.active,.navitem:hover{background:#ffffff10;color:white}.navitem span:first-child{font-size:18px;width:22px}
+.category-list{display:grid;gap:4px}.cat{width:100%;display:flex;align-items:center;gap:9px;text-align:left;border:0;background:transparent;color:#d7d1e7;padding:9px 10px;border-radius:11px;font-size:13px}.cat.active,.cat:hover{background:#ff5ba71c;color:#ff9bc9}
+.center{min-width:0}.welcome{margin-bottom:15px;background:linear-gradient(120deg,#42203f,#26203f 60%,#30203c);padding:20px}.welcome h1{font-size:22px;margin:0 0 6px}.welcome p{color:#d7cce0;font-size:13px;margin:0;line-height:1.5}
+.composer{margin-bottom:15px}.compose-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.compose-top strong{font-size:14px}.compose-top small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.compose-input{width:100%;min-height:86px;resize:vertical;background:#100e1b;border:1px solid var(--line);border-radius:14px;padding:13px;color:white;outline:none}.compose-input:focus,.field:focus{border-color:var(--pink)}#clearDraft{border:1px solid var(--line);background:#ffffff08}#clearDraft:disabled{opacity:.35;cursor:default}
+.compose-bottom{display:flex;gap:9px;align-items:center;justify-content:space-between;margin-top:11px;flex-wrap:wrap}.compose-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field{background:#100e1b;border:1px solid var(--line);color:#eee;border-radius:11px;padding:9px 10px;font-size:12px;outline:none;max-width:100%}.anon-label{display:flex;align-items:center;gap:7px;color:#d9d4e8;font-size:12px}.anon-label input{accent-color:var(--pink)}
+.primary{border:0;border-radius:12px;background:linear-gradient(100deg,var(--pink),var(--orange));color:#241326;font-weight:850;padding:11px 17px;font-size:13px}.primary:disabled{opacity:.5}
+.feed-head{display:flex;justify-content:space-between;align-items:center;margin:20px 3px 12px}.feed-head h2{font-size:17px;margin:0}.feed-head select{background:var(--panel);border:1px solid var(--line);color:#ddd;border-radius:10px;padding:8px;font-size:12px}
+.post{margin-bottom:13px;padding:17px}.post-head{display:flex;align-items:center;gap:10px}.post-avatar{width:38px;height:38px;border-radius:14px;background:#302744;display:grid;place-items:center;font-size:17px}.author{font-size:13px;font-weight:750}.meta{font-size:11px;color:var(--muted);margin-top:3px}.category-badge{margin-left:auto;border-radius:30px;background:#ff5ba719;color:#ff9bc9;padding:6px 9px;font-size:10px;white-space:nowrap}.post-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65;color:#f1edf8;margin:15px 0 16px}.post-actions{display:flex;gap:8px;border-top:1px solid #ffffff10;padding-top:12px}.action{border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:10px;font-size:12px}.action:hover,.action.selected{background:#ffffff10;color:#ff8fc2}.empty,.loading{text-align:center;padding:38px 15px;color:var(--muted);font-size:13px}
+.rightcard{margin-bottom:13px}.rightcard h3{font-size:14px;margin:0 0 10px}.rightcard p{color:var(--muted);font-size:12px;line-height:1.5;margin:0}.rule{border-top:1px solid #ffffff12;margin-top:13px;padding-top:12px}
+.bottomnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:15;background:#171329f5;backdrop-filter:blur(18px);border-top:1px solid #ffffff18;padding:9px 15px calc(9px + env(safe-area-inset-bottom));justify-content:space-around}.bottomnav button{border:0;background:transparent;color:#c8c1d9;font-size:10px;display:grid;gap:3px;justify-items:center}.bottomnav b{font-size:19px;font-weight:500}
+.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:30;align-items:center;justify-content:center;padding:18px}.overlay.show{display:flex}.modal{width:min(100%,520px);max-height:85vh;overflow:auto;background:var(--panel);border:1px solid #ffffff20;border-radius:22px;padding:19px}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.modalhead h3{margin:0;font-size:17px}.close{border:0;background:#ffffff12;color:white;border-radius:10px;padding:7px 11px}.comment{padding:12px 0;border-bottom:1px solid #ffffff12}.comment.reply{margin-left:20px;padding-left:13px;border-left:2px solid #ff5ba755}.comment strong{font-size:12px}.comment p{font-size:13px;line-height:1.5;color:#e4deed;margin:5px 0}.comment small{color:var(--muted);font-size:10px}.comment-actions{display:flex;gap:8px;margin-top:7px}.comment-actions button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:5px 7px;border-radius:8px}.comment-actions button.selected{color:#ff91c4;background:#ff5ba71a}.replying{display:none;align-items:center;justify-content:space-between;background:#ff5ba714;color:#ffb2d2;border-radius:10px;padding:8px 10px;font-size:11px;margin-bottom:8px}.replying.show{display:flex}.replying button{border:0;background:none;color:#ffb2d2;font-size:11px}.toast{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);background:#302744;color:white;border:1px solid #ffffff22;padding:12px 16px;border-radius:13px;font-size:12px;z-index:50;display:none;max-width:90%;text-align:center}.toast.show{display:block}
+@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr) 205px}.leftside{display:none}}
+@media(max-width:620px){.layout{display:block;padding:14px 12px}.rightside{display:none}.top{padding:11px 14px}.brand strong{font-size:18px}.topright .pill{padding:8px 10px}.welcome{padding:17px}.welcome h1{font-size:20px}.composer,.post{border-radius:18px;padding:14px}.bottomnav{display:flex}.feed-head{margin-top:17px}}
+.comment.deleted{opacity:.72;border-bottom-style:dashed}.comment.deleted p{font-style:italic;color:var(--muted)}.comment-actions [data-edit-comment]{color:#ffacd1}.comment-actions [data-delete-comment]{color:#ff8c8c}
+
+/* STASH — nouvelle direction visuelle glass / noir */
+:root{color-scheme:dark;--bg:#050506;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.085);--muted:#a7a7ad;--pink:#ff6cab;--orange:#ffad72;--line:rgba(255,255,255,.16);--white:#fff}
+html{background:#050506}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(255,108,171,.13),transparent 42%),radial-gradient(ellipse at 100% 35%,rgba(255,173,114,.08),transparent 34%),#050506!important;color:#fff;font-family:'Poppins',Inter,system-ui,-apple-system,sans-serif!important;position:relative;isolation:isolate}
+body:before{content:"";position:fixed;z-index:-1;pointer-events:none;width:clamp(150px,25vw,300px);height:clamp(150px,25vw,300px);right:clamp(-85px,5vw,90px);top:clamp(75px,15vh,170px);border:1px solid rgba(255,255,255,.22);border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.015) 55%,rgba(255,108,171,.06));box-shadow:inset 0 0 45px rgba(255,255,255,.045),0 0 90px rgba(255,108,171,.08);backdrop-filter:blur(2px);transform:perspective(700px) rotateX(57deg) rotateZ(45deg);opacity:.48}
+body:after{content:"";position:fixed;z-index:-1;pointer-events:none;width:clamp(110px,18vw,210px);height:clamp(110px,18vw,210px);right:clamp(-30px,12vw,180px);top:clamp(120px,22vh,240px);border:1px solid rgba(255,255,255,.12);border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.07),transparent 70%);transform:perspective(700px) rotateX(57deg) rotateZ(45deg) translateZ(55px);opacity:.3}
+.top{background:rgba(5,5,6,.76)!important;border-bottom:1px solid rgba(255,255,255,.12)!important;backdrop-filter:blur(22px)!important}
+.brand strong,.logo{font-family:'Poppins',sans-serif!important;letter-spacing:.12em!important}
+.mark{background:linear-gradient(135deg,var(--pink),var(--orange))!important;box-shadow:0 0 24px rgba(255,108,171,.2)}
+main{position:relative;z-index:1}
+:is(.hero,.welcome,.composer,.post,.sidebox,.rightside,.leftside,.panel,.card,.shell,.inbox,.chat,.modal,.item,.member,.search,.empty,.loading,.follow-dialog,.follow-dialog-head,.follow-list,.bottomnav){background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 16px 55px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.045)}
+:is(.hero,.welcome){background:linear-gradient(125deg,rgba(255,108,171,.13),rgba(255,173,114,.055) 55%,rgba(255,255,255,.035))!important}
+:is(.composer,.post,.card,.modal,.shell,.item,.member,.follow-dialog){backdrop-filter:blur(18px)}
+:is(input,textarea,select,.field,.composer textarea,.search input){background:rgba(0,0,0,.42)!important;border-color:rgba(255,255,255,.18)!important;color:#fff!important}
+:is(input,textarea,select,.field):focus{border-color:rgba(255,108,171,.75)!important;box-shadow:0 0 0 3px rgba(255,108,171,.09)}
+:is(button,.back,.action,.tab,.open,.msgbtn,.bell,.confess-bell,.markall,.follow,.follow-person-action,.close){font-family:'Poppins',sans-serif!important;border-color:rgba(255,255,255,.19)!important}
+:is(.primary,.save,.send,.message-btn,.follow:not(.on)){background:linear-gradient(105deg,var(--pink),var(--orange))!important;color:#170e13!important;border:0!important;box-shadow:0 7px 24px rgba(255,108,171,.16)}
+:is(.back,.action,.tab,.open,.msgbtn,.bell,.confess-bell,.markall,.follow,.follow-person-action,.close,.secondary){background:rgba(255,255,255,.055)!important;color:#f7f4f5!important}
+:is(.tab.active,.follow.on,.follow-person-action.on){background:rgba(255,108,171,.16)!important;border-color:rgba(255,108,171,.62)!important;color:#ffd4e6!important}
+.bottomnav{background:rgba(5,5,6,.88)!important;border-top:1px solid rgba(255,255,255,.14)!important;backdrop-filter:blur(22px)!important}
+:is(.bubble.mine){background:linear-gradient(120deg,#d9579a,#b47b9f)!important;color:#fff!important}
+:is(.bubble:not(.mine),.body,.reply,.toast){background:rgba(255,255,255,.075)!important;border-color:rgba(255,255,255,.15)!important}
+:is(.toast){backdrop-filter:blur(18px)}
+@media(max-width:640px){body:before{right:-85px;top:115px;opacity:.35}body:after{right:-25px;top:165px;opacity:.22}}
+
+/* La page d'accueil est exclusivement le fil */
+#composer{display:none!important}
+#publishNav{background:linear-gradient(110deg,#ff5ba7,#ff9b5b);color:#160d19;font-weight:800}
+
+/* Navigation principale persistante sur toutes les pages STASH */
+.confess-global-nav{display:flex!important;position:fixed!important;left:50%!important;bottom:0!important;transform:translateX(-50%)!important;width:min(760px,100%)!important;z-index:999!important;justify-content:space-around!important;align-items:center!important;gap:4px!important;padding:9px 10px calc(9px + env(safe-area-inset-bottom))!important;border:1px solid rgba(255,255,255,.14)!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;background:rgba(5,5,6,.92)!important;backdrop-filter:blur(22px)!important;box-shadow:0 -8px 35px rgba(0,0,0,.25)!important}
+.confess-global-nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none!important;color:#c8c1d9!important;font:500 10px/1.2 Poppins,Inter,system-ui,sans-serif!important;padding:3px 1px;border-radius:10px}
+.confess-global-nav a b{font-size:19px;line-height:1.1;font-weight:500}
+.confess-global-nav a[aria-current="page"]{color:#ff9fc7!important;background:rgba(255,108,171,.12)}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+@media(max-width:420px){.confess-global-nav{gap:0!important;padding-left:4px!important;padding-right:4px!important}.confess-global-nav a{font-size:9px!important}.confess-global-nav a b{font-size:18px}}
+
+
+#feedSearch{display:none!important}#feedSearchBtn{display:none!important}main.center>div:has(#feedSearch){display:none!important}
+/* STASH FEED — direction visuelle inspirée de Threads */
+.stash-feed-top{height:62px;display:grid!important;grid-template-columns:44px 1fr 44px!important;align-items:center!important;justify-content:initial!important;padding:8px max(14px,calc((100vw - 680px)/2))!important;background:rgba(5,5,6,.94)!important;border-bottom:1px solid rgba(255,255,255,.11)!important}
+.feed-logo-placeholder{width:34px;height:34px;border:1px dashed rgba(255,255,255,.42);border-radius:11px;display:grid;place-items:center;color:#888;font-size:7px;letter-spacing:.8px;background:rgba(255,255,255,.035)}
+.feed-wordmark{text-align:center;font-size:20px;font-weight:800;letter-spacing:3px;color:#fff}
+.feed-search-button{width:40px;height:40px;border:0!important;border-radius:50%;background:transparent!important;color:#fff;display:grid;place-items:center;padding:8px}
+.feed-search-button svg{width:10px!important;height:10px!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.layout{width:min(680px,100%)!important;display:block!important;padding:0 0 18px!important}
+.leftside,.rightside{display:none!important}.center{width:100%;min-width:0}.welcome{display:none!important}
+.feed-head{margin:0!important;padding:17px 18px 12px!important;border-bottom:1px solid rgba(255,255,255,.1)}
+.feed-head h2{font-size:15px!important;font-weight:700;letter-spacing:.2px}.feed-head select{background:transparent!important;border:0!important;color:#aaa!important}
+#feedTabs{margin:0!important;padding:0 12px!important;gap:0!important;border-bottom:1px solid rgba(255,255,255,.1)}
+#feedTabs .action{flex:1;border:0!important;border-radius:0!important;background:transparent!important;padding:13px 8px!important;color:#999!important;font-size:13px!important;position:relative}
+#feedTabs .action.selected{color:#fff!important;font-weight:700}
+#feedTabs .action.selected:after{content:"";position:absolute;bottom:0;left:18%;right:18%;height:3px;border-radius:4px;background:#fff}
+#visibilityFilters{padding:10px 14px!important;margin:0!important;gap:7px!important;border-bottom:1px solid rgba(255,255,255,.1)}
+#visibilityFilters .action{border:1px solid rgba(255,255,255,.16)!important;border-radius:30px!important;padding:7px 11px!important;font-size:11px!important;background:transparent!important}
+#visibilityFilters .action.selected{background:rgba(255,255,255,.13)!important;color:#fff!important;border-color:rgba(255,255,255,.3)!important}
+.post{background:transparent!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.13)!important;border-radius:0!important;box-shadow:none!important;padding:16px 17px 12px!important;margin:0!important;backdrop-filter:none!important}
+.post-head{align-items:flex-start!important;gap:10px!important}.post-avatar{width:40px!important;height:40px!important;min-width:40px;border-radius:50%!important;background:#29262e!important;border:1px solid rgba(255,255,255,.14);font-size:16px!important}
+.post-head>div:nth-child(2){display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-height:39px;align-content:center}
+.author{font-size:13px!important;font-weight:750!important;color:#fff}.meta{font-size:11px!important;margin:0!important;color:#8f8d95!important}
+.category-badge{margin-left:auto!important;background:transparent!important;color:#aaa!important;border:1px solid rgba(255,255,255,.15);padding:4px 8px!important;font-size:9px!important}
+.post-body{font-size:14px!important;line-height:1.55!important;color:#f3f1f5!important;margin:10px 0 13px 50px!important;white-space:pre-wrap}
+.poll-slot{margin-left:50px}.post-actions{margin-left:48px!important;border:0!important;padding:2px 0 0!important;display:flex!important;justify-content:space-between!important;gap:8px!important;max-width:420px}
+.post-actions .action{background:transparent!important;border:0!important;padding:6px 5px!important;color:#a5a2aa!important;font-size:15px!important;min-width:30px}
+.post-actions .action.selected{color:#ff83b8!important;background:transparent!important}
+.empty,.loading{background:transparent!important;border:0!important;box-shadow:none!important}
+@media(max-width:620px){.layout{padding:0 0 18px!important}.stash-feed-top{padding:8px 14px!important}.post{padding:15px 14px 11px!important}.post-body{margin-left:50px!important}.post-actions{margin-left:48px!important}.category-badge{max-width:100px;overflow:hidden;text-overflow:ellipsis}}
+
+/* STASH — bouton Publier central dans la navigation */
+.confess-global-nav a.nav-publish-center{flex:0 0 64px!important;min-width:64px!important;min-height:54px!important;margin-top:-18px!important;border-radius:18px!important;background:linear-gradient(135deg,#ff6cab,#ffad72)!important;color:#170e13!important;box-shadow:0 7px 24px rgba(255,108,171,.28)!important;font-weight:800!important}
+.confess-global-nav a.nav-publish-center b{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:rgba(255,255,255,.22);font-size:29px!important;line-height:1!important}
+.confess-global-nav a.nav-publish-center span{font-size:9px!important;color:#fff!important}
+
+/* Catégories en ruban horizontal défilant */
+.publish-category-scroller{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:3px 1px 9px;margin:12px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.publish-category-scroller::-webkit-scrollbar{display:none}
+.publish-category-chip{flex:0 0 auto;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:9px 14px;background:rgba(255,255,255,.055);color:#ddd;font:500 12px Poppins,Inter,system-ui,sans-serif}
+.publish-category-chip.active{border-color:rgba(255,108,171,.75);background:rgba(255,108,171,.18);color:#ffd2e4}
+#publishBtn{display:none!important}
+.publish-top-action{border:0!important;border-radius:999px!important;padding:10px 17px!important;background:linear-gradient(105deg,#ff6cab,#ffad72)!important;color:#170e13!important;font-weight:850!important;box-shadow:0 7px 24px rgba(255,108,171,.2)!important}
+@media(max-width:650px){.publish-intro{margin:14px 0 8px}.publish-category-scroller{margin-top:10px}}
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+html,body{background:#050506!important;color:#fff!important;font-family:'Poppins',Inter,system-ui,-apple-system,sans-serif!important;max-width:100%;overflow-x:hidden}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(255,108,171,.10),transparent 42%),radial-gradient(ellipse at 100% 35%,rgba(255,173,114,.055),transparent 34%),#050506!important}
+body:before,body:after{display:none!important}
+.layout{position:relative;z-index:1}
+.top{z-index:10}
+.stash-3d-scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:.34;mix-blend-mode:screen;touch-action:none;cursor:grab;pointer-events:auto}
+.stash-3d-scene.dragging{cursor:grabbing}
+.stash-3d-controls{position:fixed;z-index:11;top:105px;right:max(18px,calc((100vw - 1080px)/2));display:flex;gap:10px;pointer-events:auto}
+.stash-3d-controls .arrow{width:34px;height:34px;border:1.5px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px)}
+.stash-3d-controls .arrow:hover{background:#fff;color:#000}
+.stash-3d-loader{position:fixed;z-index:12;left:50%;top:44%;transform:translate(-50%,-50%);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#ddd;opacity:.55;pointer-events:none;transition:opacity .6s}
+.stash-3d-loader.done{opacity:0}
+.top,.confess-global-nav{background:rgba(5,5,6,.86)!important;backdrop-filter:blur(22px)!important;border-color:rgba(255,255,255,.13)!important}
+@media(max-width:640px){.stash-3d-scene{opacity:.22}.stash-3d-controls{top:82px;right:14px}.stash-3d-controls .arrow{width:30px;height:30px}.stash-3d-loader{top:36%}}
+
+
+/* Hero 3D STASH : cube interactif cantonné à son propre espace */
+.stash-hero-3d{position:relative;z-index:1;width:100%;height:clamp(230px,31vw,320px);margin:0 0 15px;overflow:hidden;border:1px solid rgba(255,255,255,.15);border-radius:23px;background:#000;box-shadow:0 18px 55px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)}
+.stash-3d-scene{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;opacity:1;mix-blend-mode:screen;touch-action:none;cursor:grab}
+.stash-3d-scene.dragging{cursor:grabbing}
+.stash-3d-controls{position:absolute;z-index:3;top:12px;right:12px;display:flex;gap:8px;pointer-events:auto}
+.stash-3d-controls .arrow{width:32px;height:32px;border:1.5px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:21px;line-height:1;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px)}
+.stash-3d-controls .arrow:hover{background:#fff;color:#000}
+.stash-3d-loader{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#ddd;opacity:.55;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.stash-3d-loader.done{opacity:0}
+@media(max-width:640px){.stash-hero-3d{height:245px;border-radius:18px}.stash-3d-controls{top:9px;right:9px}.stash-3d-controls .arrow{width:29px;height:29px}.stash-3d-scene{opacity:.92}}
+
+
+/* Feed sans cadres : cube et publications se fondent dans la page */
+.stash-hero-3d{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+.post{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;outline:0!important}
+.post+.post{border-top:0!important}
+.feed-head,#feedTabs,#visibilityFilters{border-left:0!important;border-right:0!important}
+\n
+
+/* FEED : retirer les flèches de rotation du cube */
+.stash-hero-3d .stash-3d-controls{display:flex!important;pointer-events:auto!important}
+/* Masquer le choix de tri Plus récents / Populaires sur le Feed */
+#sortSelect{display:none!important}
+/* CORRECTION FEED : navigation réellement collée au bas de l'écran */
+html,body{min-height:100%;margin:0}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+body>.confess-global-nav{
+  display:flex!important;position:fixed!important;
+  top:auto!important;right:0!important;bottom:0!important;left:0!important;
+  width:100%!important;max-width:none!important;height:auto!important;
+  margin:0!important;transform:none!important;
+  z-index:2147483000!important;
+  border-radius:20px 20px 0 0!important;
+  padding:10px 8px calc(10px + env(safe-area-inset-bottom))!important;
+  background:rgba(8,8,10,.94)!important;
+  backdrop-filter:blur(24px)!important;
+}
+/* En-tête, cube et titre Feed forment un bandeau fixe au scroll */
+.top.stash-feed-top{
+  position:sticky!important;top:0!important;z-index:40!important;
+  height:62px!important;
+}
+.stash-hero-3d{
+  position:sticky!important;top:62px!important;
+  width:100%!important;height:245px!important;
+  margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;
+  box-shadow:none!important;background:rgba(0,0,0,.96)!important;
+  overflow:hidden!important;z-index:30!important;
+  pointer-events:auto!important;
+}
+.stash-hero-3d .stash-3d-scene{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  opacity:.34!important;pointer-events:auto!important;z-index:1!important;
+}
+.stash-hero-3d .stash-3d-controls{
+  position:absolute!important;top:12px!important;right:14px!important;
+  z-index:5!important;display:flex!important;pointer-events:auto!important;
+}
+.stash-hero-3d .stash-3d-loader{position:absolute!important;top:50%!important;z-index:2!important}
+.feed-head{
+  position:sticky!important;top:307px!important;z-index:35!important;
+  margin:0!important;min-height:62px!important;
+  background:rgba(5,5,6,.97)!important;
+  backdrop-filter:blur(20px)!important;
+  border-bottom:1px solid rgba(255,255,255,.14)!important;
+}
+.top,.layout,.overlay,.toast{position:relative;z-index:2}
+.top{z-index:40!important}
+.confess-global-nav{z-index:2147483000!important}
+@media(max-width:640px){
+  .stash-hero-3d{height:245px!important}
+  .stash-hero-3d .stash-3d-scene{opacity:.28!important}
+  .stash-hero-3d .stash-3d-controls{top:12px!important;right:14px!important}
+  .feed-head{top:307px!important}
+}
+
+\n/* FEED HEADER : logo agrandi x3, titre Feed en bas supprimé */
+.stash-feed-top{grid-template-columns:1fr 1fr 44px!important;height:154px!important;min-height:154px!important;padding:5px 18px!important}
+.feed-header-label{justify-self:start;font-size:14px;font-weight:650;letter-spacing:.2px;color:#fff}
+.stash-feed-top .feed-logo-image{justify-self:center;width:144px!important;height:144px!important;max-width:none!important;object-fit:contain!important}
+.stash-feed-top .feed-search-button{justify-self:end}
+.feed-head{display:none!important}
+.stash-hero-3d{height:285px!important;top:154px!important}
+.stash-hero-3d .stash-3d-scene{opacity:1!important}
+@media(max-width:640px){.stash-feed-top{grid-template-columns:1fr 1fr 40px!important;height:154px!important;min-height:154px!important;padding:5px 14px!important}.stash-feed-top .feed-logo-image{width:144px!important;height:144px!important}.stash-hero-3d{height:285px!important;top:154px!important}}
+
+/* STASH FEED — version minimaliste plein écran, inspirée du modèle fourni */
+.stash-hero-3d,.welcome,.feed-head,#feedTabs,#visibilityFilters{display:none!important}
+header.top.stash-feed-top{height:154px!important;min-height:154px!important;position:relative!important;top:auto!important;display:grid!important;grid-template-columns:1fr 1fr 1fr!important;align-items:center!important;padding:12px 22px!important;background:#050506!important;border:0!important;box-shadow:none!important}
+.stash-feed-top .feed-header-label{justify-self:start!important;font-size:20px!important;font-weight:600!important;letter-spacing:-.5px!important}
+.stash-feed-top .feed-logo-image{justify-self:center!important;width:174px!important;height:174px!important;max-width:174px!important;object-fit:contain!important}
+.stash-feed-top .feed-search-button{justify-self:end!important;width:48px!important;height:48px!important}
+.stash-feed-top .feed-search-button svg{width:18px!important;height:18px!important;stroke-width:2!important}
+.layout{width:min(680px,100%)!important;padding:clamp(72px,12vh,142px) 0 110px!important;margin:0 auto!important}
+#feed{width:100%!important}
+#feed .post{position:relative!important;display:grid!important;grid-template-columns:54px minmax(0,1fr)!important;column-gap:12px!important;padding:18px 17px 22px!important;margin:0!important;min-height:174px!important;background:#050506!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.12)!important;border-radius:0!important;box-shadow:none!important}
+#feed .post-head{grid-column:1 / -1!important;display:grid!important;grid-template-columns:54px minmax(0,1fr) 26px!important;align-items:center!important;gap:12px!important;min-height:48px!important}
+#feed .post-avatar{grid-column:1!important;grid-row:1!important;width:48px!important;height:48px!important;min-width:48px!important;position:relative!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#26262a!important;font-size:20px!important}
+#feed .avatar-follow-plus{position:absolute;right:-4px;bottom:-3px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#080808;font-size:17px;font-weight:800;line-height:1;border:1px solid #050506}
+#feed .post-author-line{grid-column:2!important;display:flex!important;align-items:baseline!important;gap:7px!important;min-width:0!important}
+#feed .author{font-size:15px!important;font-weight:750!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#feed .meta{font-size:13px!important;color:#77777d!important;white-space:nowrap!important;margin:0!important}
+#feed .post-thread-mark{grid-column:3!important;grid-row:1!important;display:block!important;color:#fff!important;font-size:27px!important;line-height:1!important;text-align:center!important}
+#feed .category-badge{display:none!important}
+#feed .post-body{grid-column:2!important;margin:3px 0 17px!important;padding:0!important;font-size:15px!important;line-height:1.55!important;letter-spacing:.02px!important;color:#f4f4f5!important;overflow-wrap:anywhere!important}
+#feed .poll-slot{grid-column:2!important;margin:0 0 14px!important}
+#feed .post-actions{grid-column:2!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:13px!important;margin:0!important;padding:0!important;border:0!important;max-width:100%!important}
+#feed .post-actions .action{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;min-width:0!important;padding:4px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#aaaab0!important;font-size:13px!important;line-height:1!important}
+#feed .post-actions .action svg{width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;flex:0 0 auto!important}
+#feed .post-actions .action.selected{color:#fff!important}
+#feed .post-actions .post-report-icon{font-size:12px!important;letter-spacing:2px!important}
+#feed .post-actions [data-edit],#feed .post-actions [data-delete]{font-size:16px!important}
+#feed .empty,#feed .loading{padding:30px 18px!important;text-align:center!important}
+.confess-global-nav{left:0!important;right:0!important;bottom:0!important;transform:none!important;width:100%!important;max-width:none!important;min-height:104px!important;justify-content:space-around!important;align-items:center!important;padding:12px 14px calc(12px + env(safe-area-inset-bottom))!important;border:1px solid rgba(255,255,255,.23)!important;border-bottom:0!important;border-radius:28px 28px 0 0!important;background:rgba(12,12,14,.88)!important;box-shadow:0 -12px 45px rgba(255,108,171,.07)!important}
+.confess-global-nav a{font-size:11px!important;gap:5px!important;color:#aaa!important}
+.confess-global-nav a b{font-size:24px!important}
+.confess-global-nav a[aria-current="page"]{background:radial-gradient(ellipse,rgba(255,108,171,.24),rgba(255,108,171,.02) 72%)!important;color:#fff!important;border-radius:50%!important}
+.confess-global-nav a.nav-publish-center{min-height:74px!important;min-width:72px!important;flex-basis:72px!important;margin-top:-22px!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:27px!important;background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,108,171,.16))!important;color:#fff!important;box-shadow:0 0 35px rgba(255,108,171,.22),inset 0 1px 12px rgba(255,255,255,.24)!important}
+.confess-global-nav a.nav-publish-center b{width:44px!important;height:44px!important;border-radius:16px!important;background:rgba(255,255,255,.16)!important;font-size:34px!important;color:#fff!important}
+.confess-global-nav a.nav-publish-center span{font-size:10px!important;color:#fff!important}
+@media(max-width:620px){
+ .layout{padding-top:clamp(65px,12vh,130px)!important}
+ #feed .post{padding:17px 14px 21px!important;grid-template-columns:52px minmax(0,1fr)!important;column-gap:10px!important;min-height:174px!important}
+ #feed .post-head{grid-template-columns:52px minmax(0,1fr) 24px!important;gap:10px!important}
+ #feed .post-avatar{width:46px!important;height:46px!important;min-width:46px!important}
+ #feed .post-body{font-size:15px!important}
+ #feed .post-actions{gap:9px!important}
+ #feed .post-actions .action{font-size:12px!important;gap:5px!important}
+ #feed .post-actions .action svg{width:21px!important;height:21px!important}
+}
+
+
+/* STASH — actions des publications façon Threads */
+.post-head{position:relative!important;padding-right:34px!important}
+.post-avatar{position:relative!important}
+.avatar-follow-plus{display:none!important}
+.post-menu-wrap{position:absolute;right:0;top:0;z-index:8}
+.post-menu-trigger{width:34px;height:34px;border:0!important;border-radius:50%;background:transparent!important;color:#aaa!important;font-size:25px!important;line-height:1;letter-spacing:1px;padding:0 0 8px!important;display:grid;place-items:center}
+.post-menu-trigger:hover,.post-menu-trigger[aria-expanded="true"]{background:rgba(255,255,255,.1)!important;color:#fff!important}
+.post-menu-panel{display:none;position:absolute;right:0;top:38px;width:190px;padding:6px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(24,23,28,.98);box-shadow:0 14px 40px rgba(0,0,0,.5);backdrop-filter:blur(20px);z-index:20}
+.post-menu-panel.open{display:block}
+.post-menu-item{display:block;width:100%;padding:11px 12px;border:0!important;border-radius:9px;background:transparent!important;color:#f4f1f5!important;text-align:left;font-size:12px!important}
+.post-menu-item:hover{background:rgba(255,255,255,.09)!important}
+.post-menu-item.danger{color:#ff8b9b!important}
+.post-menu-separator{height:1px;background:rgba(255,255,255,.12);margin:5px 4px}
+.post-actions{margin-left:48px!important;justify-content:flex-start!important;gap:28px!important}
+.post-actions .action{display:flex!important;align-items:center;gap:7px;font-size:13px!important;padding:6px 2px!important}
+.post-actions .action svg{width:21px!important;height:21px!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.post-actions .action[data-like] svg{fill:none}
+@media(max-width:620px){.post-head{padding-right:32px!important}.post-menu-panel{right:-2px}.post-actions{gap:25px!important}}
+
+/* Ajustements du feed : actions resserrées et menu flottant */
+#feed .post{overflow:visible!important;isolation:auto!important}
+#feed .post:has(.post-menu-panel.open){z-index:60!important}
+#feed .post-head{overflow:visible!important}
+#feed .post-thread-mark{display:none!important}
+#feed .post-menu-wrap{z-index:100!important}
+#feed .post-menu-panel{z-index:1000!important;top:34px!important;right:0!important}
+#feed .post-actions{justify-content:flex-start!important;gap:24px!important}
+#feed .post-actions .action{flex:0 0 auto!important}
+@media(max-width:620px){
+ #feed .post-actions{justify-content:flex-start!important;gap:22px!important}
+}
+</style>
+<style id="stash-no-input-zoom">
+/* iOS Safari : 16px minimum pour empêcher le zoom automatique au focus */
+input,textarea,select,[contenteditable="true"],[contenteditable=""]{font-size:16px!important}
+
+/* STASH GLASS CUBE NAV — barre flottante en verre prismatique */
+.confess-global-nav{
+  position:fixed!important;left:50%!important;right:auto!important;
+  bottom:calc(12px + env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;
+  width:min(520px,calc(100% - 24px))!important;
+  min-height:68px!important;padding:9px 12px!important;
+  display:flex!important;align-items:center!important;justify-content:space-around!important;
+  gap:7px!important;overflow:visible!important;
+  border:1px solid rgba(255,255,255,.26)!important;
+  border-radius:25px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.045) 38%,rgba(255,108,171,.075) 72%,rgba(255,173,114,.08))!important;
+  -webkit-backdrop-filter:blur(28px) saturate(165%)!important;backdrop-filter:blur(28px) saturate(165%)!important;
+  box-shadow:0 14px 48px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06),0 0 28px rgba(255,108,171,.09)!important;
+}
+.confess-global-nav:before{
+  content:"";position:absolute;inset:1px;border-radius:23px;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.13),transparent 30%,transparent 68%,rgba(255,173,114,.08));
+  opacity:.9;
+}
+.confess-global-nav:after{
+  content:"";position:absolute;left:22%;right:22%;top:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);
+}
+.confess-global-nav a{
+  position:relative;z-index:1;flex:1!important;min-width:0!important;min-height:48px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;padding:5px 2px!important;border:1px solid transparent!important;border-radius:16px!important;
+  color:rgba(255,255,255,.68)!important;background:transparent!important;
+  font:500 9px/1.1 Poppins,Inter,system-ui,sans-serif!important;
+  text-decoration:none!important;transition:background .2s ease,border-color .2s ease,transform .2s ease!important;
+}
+.confess-global-nav a b{font-size:20px!important;line-height:1!important;font-weight:500!important;filter:drop-shadow(0 1px 5px rgba(255,255,255,.12))}
+.confess-global-nav a[aria-current="page"]:not(.nav-publish-center){
+  color:#fff!important;border-color:rgba(255,255,255,.23)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.19),rgba(255,255,255,.055))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 18px rgba(0,0,0,.18),0 0 17px rgba(255,108,171,.1)!important;
+}
+.confess-global-nav a.nav-publish-center{
+  flex:0 0 58px!important;min-width:58px!important;min-height:58px!important;
+  margin:-21px 2px 0!important;padding:5px!important;border-radius:19px!important;
+  border:1px solid rgba(255,255,255,.42)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,108,171,.28) 48%,rgba(255,173,114,.23))!important;
+  color:#fff!important;
+  box-shadow:0 8px 25px rgba(255,108,171,.24),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -7px 15px rgba(0,0,0,.14)!important;
+  -webkit-backdrop-filter:blur(22px)!important;backdrop-filter:blur(22px)!important;
+}
+.confess-global-nav a.nav-publish-center b{
+  width:37px!important;height:37px!important;display:grid!important;place-items:center!important;
+  border:1px solid rgba(255,255,255,.36)!important;border-radius:12px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(255,255,255,.07))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px rgba(0,0,0,.18)!important;
+  font-size:27px!important;color:#fff!important;
+}
+.confess-global-nav a.nav-publish-center span{font-size:8px!important;color:#fff!important;text-shadow:0 1px 5px #0008}
+.confess-global-nav a:active{transform:scale(.94)!important}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+@media(max-width:420px){
+ .confess-global-nav{width:calc(100% - 18px)!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;min-height:64px!important;padding:7px 7px!important;gap:3px!important;border-radius:22px!important}
+ .confess-global-nav a{font-size:8px!important;min-height:45px!important}
+ .confess-global-nav a b{font-size:19px!important}
+ .confess-global-nav a.nav-publish-center{flex-basis:54px!important;min-width:54px!important;min-height:54px!important;margin-top:-18px!important}
+ .confess-global-nav a.nav-publish-center b{width:34px!important;height:34px!important;font-size:25px!important}
+ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+}
+@media(prefers-reduced-motion:reduce){.confess-global-nav a{transition:none!important}}
+
+
+/* STASH — navigation façon Photos iOS : indicateur liquide qui suit le doigt */
+.confess-global-nav{position:relative!important;isolation:isolate!important;touch-action:pan-y!important;}
+.confess-global-nav .stash-nav-indicator{position:absolute!important;z-index:0!important;top:7px!important;left:0;bottom:7px!important;width:0;border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.23),rgba(255,255,255,.075) 58%,rgba(255,108,171,.13))!important;border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 18px rgba(0,0,0,.2),0 0 18px rgba(255,108,171,.12);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);pointer-events:none;opacity:0;transform:translate3d(0,0,0) scale(.96);transition:left .42s cubic-bezier(.2,.85,.2,1),width .42s cubic-bezier(.2,.85,.2,1),transform .42s cubic-bezier(.2,.85,.2,1),opacity .18s ease;will-change:left,width,transform}
+.confess-global-nav.stash-nav-ready .stash-nav-indicator{opacity:1;transform:translate3d(0,0,0) scale(1)}
+.confess-global-nav.stash-nav-dragging .stash-nav-indicator{transition:none!important;transform:translate3d(0,0,0) scale(1.035)!important;background:linear-gradient(145deg,rgba(255,255,255,.29),rgba(255,255,255,.09) 58%,rgba(255,108,171,.18))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 8px 24px rgba(0,0,0,.25),0 0 23px rgba(255,108,171,.2)!important}
+.confess-global-nav a{position:relative!important;z-index:1!important;background:transparent!important;transition:color .2s ease,transform .24s cubic-bezier(.2,.8,.2,1)!important;-webkit-tap-highlight-color:transparent}
+.confess-global-nav a[aria-current="page"]:not(.nav-publish-center){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#fff!important}
+.confess-global-nav a.nav-publish-center{z-index:2!important}
+.confess-global-nav a.stash-nav-hover{color:#fff!important;transform:scale(1.045)!important}
+@media(prefers-reduced-motion:reduce){.confess-global-nav .stash-nav-indicator{transition:none!important}}
+
+/* STASH — bulles de verre indépendantes, effet détachement / rattachement */
+.confess-global-nav .stash-nav-indicator{display:none!important}
+.confess-global-nav{touch-action:pan-y!important}
+.confess-global-nav a:not(.nav-publish-center){isolation:isolate!important;overflow:visible!important;border-color:transparent!important;background:transparent!important;box-shadow:none!important}
+.confess-global-nav a:not(.nav-publish-center)::before{
+ content:"";position:absolute;z-index:-1;left:50%;top:50%;width:47px;height:47px;
+ transform:translate(-50%,-50%) scale(.72);border-radius:50%;
+ opacity:.34;border:1px solid rgba(255,255,255,.12);
+ background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.16),rgba(255,255,255,.035) 52%,rgba(255,108,171,.035));
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.12),0 3px 12px rgba(0,0,0,.12);
+ -webkit-backdrop-filter:blur(13px) saturate(155%);backdrop-filter:blur(13px) saturate(155%);
+ transition:transform .34s cubic-bezier(.2,.9,.25,1.25),opacity .22s ease,background .25s ease,border-color .25s ease,box-shadow .28s ease;
+ pointer-events:none;
+}
+.confess-global-nav a:not(.nav-publish-center).stash-bubble-active::before{
+ transform:translate(-50%,-50%) scale(1.08);opacity:1;border-color:rgba(255,255,255,.36);
+ background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.34),rgba(255,255,255,.13) 43%,rgba(255,108,171,.19) 78%,rgba(255,173,114,.14));
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.34),inset 0 -5px 10px rgba(255,108,171,.08),0 5px 19px rgba(0,0,0,.22),0 0 19px rgba(255,108,171,.2);
+ animation:stash-bubble-attach .48s cubic-bezier(.2,.85,.25,1.35) both;
+}
+.confess-global-nav a:not(.nav-publish-center):active::before{transform:translate(-50%,-50%) scale(.9)}
+.confess-global-nav a:not(.nav-publish-center) b,.confess-global-nav a:not(.nav-publish-center) span{position:relative;z-index:1}
+.confess-global-nav a.nav-publish-center{transition:transform .34s cubic-bezier(.2,.9,.25,1.25),filter .25s ease!important}
+.confess-global-nav a.nav-publish-center.stash-bubble-active{transform:translateY(-2px) scale(1.055)!important;filter:drop-shadow(0 0 12px rgba(255,108,171,.34))}
+@keyframes stash-bubble-attach{0%{transform:translate(-50%,-50%) scale(.58,.72)}48%{transform:translate(-50%,-50%) scale(1.19,.91)}72%{transform:translate(-50%,-50%) scale(.96,1.08)}100%{transform:translate(-50%,-50%) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.confess-global-nav a::before,.confess-global-nav a{animation:none!important;transition:none!important}}
+
+</style>
+<style id="stash-capsule-navigation">
+/* STASH — navigation capsule inspirée de la référence */
+.confess-global-nav{
+ position:fixed!important;left:50%!important;right:auto!important;
+ bottom:calc(12px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:min(650px,calc(100% - 24px))!important;
+ min-height:58px!important;padding:7px 9px!important;display:flex!important;
+ flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+ gap:5px!important;overflow:visible!important;border:1.5px solid rgba(255,255,255,.88)!important;
+ border-radius:999px!important;background:#080809!important;
+ box-shadow:0 9px 28px rgba(0,0,0,.48),0 3px 12px rgba(255,255,255,.08)!important;
+ -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;
+}
+.confess-global-nav a{
+ position:relative!important;z-index:1!important;flex:1 1 auto!important;min-width:0!important;
+ min-height:40px!important;margin:0!important;padding:0 10px!important;
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;border:1px solid transparent!important;border-radius:999px!important;
+ background:transparent!important;color:rgba(255,255,255,.9)!important;
+ font:500 12px/1 Poppins,Inter,system-ui,sans-serif!important;text-decoration:none!important;
+ white-space:nowrap!important;box-shadow:none!important;transform:none!important;
+}
+.confess-global-nav a b{display:none!important}
+.confess-global-nav a span{font:500 12px/1 Poppins,Inter,system-ui,sans-serif!important;color:inherit!important}
+.confess-global-nav a[data-nav="home"]{flex:0 0 auto!important;padding:3px 12px 3px 4px!important;gap:9px!important}
+.confess-global-nav a[data-nav="home"] img{display:block!important;width:34px!important;height:34px!important;object-fit:cover!important;border-radius:50%!important;background:#fff!important;border:2px solid #fff!important}
+.confess-global-nav a.stash-bubble-active:not(.nav-publish-center),
+.confess-global-nav a[aria-current="page"]:not(.nav-publish-center){
+ background:#fff!important;color:#101012!important;border-color:#fff!important;
+ box-shadow:0 2px 9px rgba(255,255,255,.16)!important;
+}
+.confess-global-nav a.nav-publish-center{
+ flex:1 1 auto!important;min-width:0!important;min-height:40px!important;margin:0!important;padding:0 10px!important;
+ border:1px solid transparent!important;border-radius:999px!important;
+ background:transparent!important;color:#fff!important;box-shadow:none!important;
+}
+.confess-global-nav a.nav-publish-center b{display:none!important}
+.confess-global-nav a.nav-publish-center span{font-size:12px!important;color:inherit!important}
+.confess-global-nav a.nav-publish-center.stash-bubble-active{background:#fff!important;color:#101012!important}
+.confess-global-nav a[data-nav="profile"]{flex:0 0 auto!important;min-width:65px!important;padding:0 15px!important;background:#fff!important;color:#111!important;border-color:#fff!important}
+.confess-global-nav a[data-nav="profile"] span{color:#111!important;font-weight:600!important}
+.confess-global-nav a.stash-nav-hover{transform:scale(1.02)!important}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+@media(max-width:430px){
+ .confess-global-nav{width:calc(100% - 18px)!important;min-height:54px!important;padding:5px 6px!important;gap:1px!important}
+ .confess-global-nav a{padding:0 7px!important;gap:5px!important;font-size:10px!important}
+ .confess-global-nav a span{font-size:10px!important}
+ .confess-global-nav a[data-nav="home"]{padding:3px 7px 3px 3px!important;gap:5px!important}
+ .confess-global-nav a[data-nav="home"] img{width:30px!important;height:30px!important}
+ .confess-global-nav a[data-nav="profile"]{min-width:54px!important;padding:0 10px!important}
+ .confess-global-nav a.nav-publish-center{padding:0 7px!important}
+ .confess-global-nav a.nav-publish-center span{font-size:10px!important}
+}
+</style>
+<style id="stash-capsule-cleanup">/* STASH — barre de navigation unique, gris uni, fixée au bas de l'écran */
+.confess-global-nav{
+ position:fixed!important;left:50%!important;right:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;
+ top:auto!important;transform:translateX(-50%)!important;
+ width:min(650px,calc(100% - 24px))!important;height:58px!important;min-height:58px!important;
+ padding:6px 9px!important;display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between!important;gap:5px!important;box-sizing:border-box!important;
+ border:0!important;border-radius:999px!important;background:#3b3b3b!important;
+ background-image:none!important;box-shadow:0 5px 18px rgba(0,0,0,.28)!important;
+ opacity:1!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.confess-global-nav::before,.confess-global-nav::after{display:none!important;content:none!important;background:none!important}
+.confess-global-nav a,.confess-global-nav a.stash-bubble-active,.confess-global-nav a[aria-current="page"],.confess-global-nav a.nav-publish-center{
+ flex:1 1 0!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0 8px!important;
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+ border:0!important;outline:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;
+ color:#fff!important;box-shadow:none!important;transform:none!important;text-decoration:none!important;white-space:nowrap!important;
+}
+.confess-global-nav a span,.confess-global-nav a.stash-bubble-active span,.confess-global-nav a[aria-current="page"] span{color:#fff!important}
+.confess-global-nav .nav-icon{display:block!important;width:19px!important;height:19px!important;flex:0 0 19px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+@media(max-width:430px){.confess-global-nav{width:calc(100% - 18px)!important;height:56px!important;min-height:56px!important;padding:5px 6px!important;gap:2px!important}.confess-global-nav a,.confess-global-nav a.stash-bubble-active,.confess-global-nav a[aria-current="page"]{height:44px!important;min-height:44px!important;padding:0 5px!important;gap:4px!important}.confess-global-nav a span{font-size:10px!important}.confess-global-nav .nav-icon{width:18px!important;height:18px!important;flex-basis:18px!important}}</style>
+<style id="stash-nav-active-pill">
+.confess-global-nav a{border-radius:14px!important;transition:background .16s ease,color .16s ease}
+.confess-global-nav a.stash-nav-current,.confess-global-nav a[aria-current="page"]{background:#f2f2f2!important;background-image:none!important;color:#111!important;border-radius:14px!important;box-shadow:none!important}
+.confess-global-nav a.stash-nav-current span,.confess-global-nav a[aria-current="page"] span{color:#111!important}
+.confess-global-nav a.stash-nav-current .nav-icon,.confess-global-nav a[aria-current="page"] .nav-icon{stroke:#111!important}
+.confess-global-nav a.nav-publish-center.stash-nav-current{background:#f2f2f2!important;color:#111!important}
+</style>
+<style id="stash-nav-identical-to-actus">
+.confess-global-nav{display:flex!important;position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;transform:translateX(-50%)!important;width:min(760px,100%)!important;max-width:100%!important;z-index:9999!important;justify-content:space-around!important;align-items:center!important;gap:4px!important;padding:9px 10px calc(9px + env(safe-area-inset-bottom))!important;border:1px solid rgba(255,255,255,.14)!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;background:rgba(5,5,6,.92)!important;background-image:none!important;backdrop-filter:blur(22px)!important;box-shadow:0 -8px 35px rgba(0,0,0,.25)!important;box-sizing:border-box!important}
+.confess-global-nav a{flex:1 1 0!important;min-width:0!important;min-height:0!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:3px 1px!important;border:0!important;border-radius:10px!important;background:transparent!important;background-image:none!important;box-shadow:none!important;text-decoration:none!important;color:#c8c1d9!important;font:500 10px/1.2 Poppins,Inter,system-ui,sans-serif!important}
+.confess-global-nav a span{font:inherit!important;color:inherit!important}
+.confess-global-nav a.stash-nav-current,.confess-global-nav a[aria-current="page"]{color:#ff9fc7!important;background:rgba(255,108,171,.12)!important}
+.confess-global-nav .nav-icon{display:block!important;width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.confess-global-nav a.nav-publish-center{flex:0 0 64px!important;min-width:64px!important;min-height:54px!important;margin:-18px 0 0!important;padding:5px 1px!important;border:0!important;border-radius:18px!important;background:linear-gradient(135deg,#ff6cab,#ffad72)!important;color:#170e13!important;box-shadow:0 7px 24px rgba(255,108,171,.28)!important;font-weight:800!important}
+.confess-global-nav a.nav-publish-center span{font-size:9px!important;color:#fff!important}
+.confess-global-nav a.nav-publish-center .nav-icon{width:30px!important;height:30px!important;stroke:#170e13!important;stroke-width:2.2!important}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+@media(max-width:420px){.confess-global-nav{gap:0!important;padding-left:4px!important;padding-right:4px!important}.confess-global-nav a{font-size:9px!important}.confess-global-nav a.nav-publish-center{flex:0 0 60px!important;min-width:60px!important}}
+</style>
+<style id="stash-new-navigation">
+.confess-global-nav{
+ position:fixed!important;left:50%!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:min(560px,calc(100% - 28px))!important;
+ min-height:58px!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:4px!important;
+ padding:7px 9px!important;
+ background:rgba(105,105,105,.42)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(170%)!important;
+ backdrop-filter:blur(24px) saturate(170%)!important;
+ border:1px solid rgba(255,255,255,.2)!important;border-radius:999px!important;
+ box-shadow:0 8px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14)!important;
+ z-index:999!important
+}
+.confess-global-nav a,.confess-global-nav a[data-nav],
+.confess-global-nav a.nav-publish-center,.confess-global-nav a[data-nav="profile"]{
+ flex:1 1 0!important;min-width:0!important;min-height:42px!important;height:42px!important;
+ margin:0!important;padding:0 5px!important;display:flex!important;align-items:center!important;
+ justify-content:center!important;gap:0!important;border:0!important;border-radius:999px!important;
+ background:transparent!important;color:rgba(255,255,255,.94)!important;box-shadow:none!important;
+ text-decoration:none!important;transform:none!important;font:600 12px/1 Poppins,Inter,system-ui,sans-serif!important;
+ white-space:nowrap!important
+}
+.confess-global-nav a span,.confess-global-nav a[data-nav] span,
+.confess-global-nav a[data-nav="profile"] span,.confess-global-nav a.nav-publish-center span{
+ display:block!important;color:inherit!important;font:600 12px/1 Poppins,Inter,system-ui,sans-serif!important
+}
+.confess-global-nav a svg,.confess-global-nav a img,.confess-global-nav a b{display:none!important}
+.confess-global-nav a.stash-bubble-active,.confess-global-nav a[aria-current="page"]{
+ background:transparent!important;color:#fff!important;
+ box-shadow:none!important;border:0!important;font-weight:750!important
+}
+.confess-global-nav a.stash-bubble-active span,
+.confess-global-nav a[aria-current="page"] span{color:#fff!important;font-weight:750!important;opacity:1!important}
+@media(min-width:700px){.confess-global-nav{bottom:18px!important}}
+</style>
+<style id="stash-navigation-feed-identical">
+/* Navigation unique — même rendu que le Feed */
+.confess-global-nav{
+ display:flex!important;position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;
+ transform:none!important;width:100%!important;max-width:760px!important;min-height:76px!important;height:auto!important;
+ margin:0 auto!important;z-index:9999!important;box-sizing:border-box!important;
+ justify-content:space-around!important;align-items:center!important;gap:4px!important;
+ padding:9px 10px calc(9px + env(safe-area-inset-bottom))!important;
+ border:1px solid rgba(255,255,255,.14)!important;border-bottom:0!important;
+ border-radius:18px 18px 0 0!important;background:rgba(5,5,6,.92)!important;background-image:none!important;
+ -webkit-backdrop-filter:blur(22px)!important;backdrop-filter:blur(22px)!important;
+ box-shadow:0 -8px 35px rgba(0,0,0,.25)!important;overflow:visible!important;
+}
+.confess-global-nav::before,.confess-global-nav::after{display:none!important;content:none!important}
+.confess-global-nav a,.confess-global-nav a.stash-bubble-active,.confess-global-nav a.stash-nav-current,.confess-global-nav a[aria-current="page"],.confess-global-nav a.nav-publish-center{
+ position:relative!important;z-index:1!important;flex:1 1 0!important;min-width:0!important;min-height:54px!important;height:54px!important;
+ margin:0!important;padding:5px 2px!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;gap:3px!important;
+ border:0!important;border-radius:14px!important;background:transparent!important;background-image:none!important;
+ color:#c8c1d9!important;box-shadow:none!important;transform:none!important;text-decoration:none!important;
+ font:600 12px/1.2 Poppins,Inter,system-ui,sans-serif!important;white-space:nowrap!important;
+}
+.confess-global-nav a span{position:relative!important;z-index:1!important;display:block!important;color:inherit!important;font:inherit!important}
+.confess-global-nav a svg,.confess-global-nav a img,.confess-global-nav a b{display:none!important}
+.confess-global-nav a:not(.nav-publish-center)::before{
+ content:""!important;position:absolute!important;z-index:0!important;left:50%!important;top:50%!important;
+ width:48px!important;height:48px!important;transform:translate(-50%,-50%) scale(.82)!important;border-radius:50%!important;
+ opacity:.42!important;border:1px solid rgba(255,255,255,.1)!important;
+ background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.12),rgba(255,255,255,.025) 58%,rgba(255,108,171,.025))!important;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.1),0 3px 12px rgba(0,0,0,.12)!important;
+ -webkit-backdrop-filter:blur(13px) saturate(155%)!important;backdrop-filter:blur(13px) saturate(155%)!important;
+ transition:transform .34s cubic-bezier(.2,.9,.25,1.25),opacity .22s ease,background .25s ease,border-color .25s ease,box-shadow .28s ease!important;
+ pointer-events:none!important;
+}
+.confess-global-nav a:not(.nav-publish-center).stash-bubble-active::before,
+.confess-global-nav a:not(.nav-publish-center).stash-nav-current::before,
+.confess-global-nav a:not(.nav-publish-center)[aria-current="page"]::before{
+ transform:translate(-50%,-50%) scale(1.08)!important;opacity:1!important;border-color:rgba(255,255,255,.36)!important;
+ background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.34),rgba(255,255,255,.13) 43%,rgba(255,108,171,.19) 78%,rgba(255,173,114,.14))!important;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.34),inset 0 -5px 10px rgba(255,108,171,.08),0 5px 19px rgba(0,0,0,.22),0 0 19px rgba(255,108,171,.2)!important;
+}
+.confess-global-nav a.stash-bubble-active,.confess-global-nav a.stash-nav-current,.confess-global-nav a[aria-current="page"]{color:#fff!important;background:transparent!important}
+.confess-global-nav a.nav-publish-center{background:transparent!important;color:#fff!important;box-shadow:none!important}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+@media(max-width:420px){
+ .confess-global-nav{min-height:76px!important;padding-left:4px!important;padding-right:4px!important;gap:0!important}
+ .confess-global-nav a{font-size:11px!important;min-height:54px!important}
+}
+</style>
+<style id="stash-navigation-no-glass">
+/* Navigation sans effet verre : conservation de la disposition et des libellés */
+.confess-global-nav{
+ background:#171717!important;background-image:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ border:1px solid rgba(255,255,255,.12)!important;
+ box-shadow:none!important;
+}
+.confess-global-nav a:not(.nav-publish-center)::before{
+ content:none!important;display:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ box-shadow:none!important;background:none!important;border:0!important;
+}
+.confess-global-nav a,
+.confess-global-nav a.stash-bubble-active,
+.confess-global-nav a.stash-nav-current,
+.confess-global-nav a[aria-current="page"],
+.confess-global-nav a.nav-publish-center{
+ background:transparent!important;background-image:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ box-shadow:none!important;border-color:transparent!important;
+}
+.confess-global-nav::before,.confess-global-nav::after{display:none!important;content:none!important}
+</style>
+<style id="stash-threads-publish-composer">
+html,body{min-height:100%;background:#050506!important;color:#fff!important}
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+.publish-compose-header{height:58px;position:sticky;top:0;z-index:100;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px;background:rgba(5,5,6,.96);border-bottom:1px solid rgba(255,255,255,.12);backdrop-filter:blur(20px)}
+.publish-compose-header>strong{font-size:15px;font-weight:700;white-space:nowrap}
+.publish-cancel,.publish-header-submit{border:0!important;background:transparent!important;color:#fff!important;padding:8px 0!important;font-size:14px!important;font-weight:500!important;box-shadow:none!important}
+.publish-cancel{justify-self:start;color:#aaa!important}
+.publish-header-submit{display:none!important}
+.publish-page-top{display:none!important}
+.layout{display:block!important;width:min(680px,100%)!important;margin:0 auto!important;padding:0!important}
+.layout>.side,.layout>.rightside,.center>.welcome,.center>.feed-head,.center>#feedSearch,.center>#feedSearchBtn,.center>#feedTabs,.center>#visibilityFilters,#feed,.center>div:has(#feedSearch){display:none!important}
+.center{width:100%!important;min-width:0!important}
+#composer{display:block!important;margin:0!important;padding:20px 17px 130px!important;width:100%!important;min-height:calc(100dvh - 58px)!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.publish-author-row{display:flex;align-items:center;gap:12px;margin:2px 0 18px}
+.publish-author-avatar{width:42px!important;height:42px!important;min-width:42px!important;border-radius:50%!important;overflow:hidden;background:#29292e!important;display:grid;place-items:center;font-size:17px!important;font-weight:700}
+.publish-author-avatar img,#userAvatar img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}#userAvatar{overflow:hidden;border-radius:50%}
+.publish-author-identity{display:flex;flex-direction:column;gap:2px}
+.publish-author-identity strong{font-size:14px;font-weight:700;color:#fff}
+.publish-author-identity small{font-size:11px;color:#85858d}
+#postBody{display:block!important;width:100%!important;min-height:42vh!important;height:42vh;resize:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;font:400 17px/1.55 Poppins,Inter,system-ui,sans-serif!important}
+#postBody::placeholder{color:#77777f!important;opacity:1}
+#postBody:focus{border:0!important;outline:0!important;box-shadow:none!important}
+#composer>.compose-top,#draftStatus,#clearDraft,.compose-controls,.publish-category-scroller,.anon-label{display:none!important}#pollComposer[hidden]{display:none!important}.publish-options-toolbar{display:flex!important;align-items:center;gap:10px;margin:0 0 8px}.publish-option-button{display:inline-flex!important;align-items:center;gap:7px;min-height:34px;padding:5px 2px!important;border:0!important;outline:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#a9a9b0!important;font:500 11px Poppins,Inter,system-ui,sans-serif!important}.publish-option-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.publish-option-button:active{background:transparent!important;color:#fff!important}.audience-control{position:relative;display:inline-flex}.audience-chevron{width:13px!important;height:13px!important;margin-left:-3px}.audience-menu{position:absolute;z-index:1200;left:0;top:calc(100% + 8px);width:230px;padding:6px;border:1px solid #303036;border-radius:14px;background:#151518;box-shadow:0 12px 34px #0009}.audience-menu[hidden]{display:none!important}.audience-menu button{display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:3px;padding:11px 12px;border:0;border-radius:9px;background:transparent;color:#fff;text-align:left}.audience-menu button:active,.audience-menu button:hover{background:#ffffff12}.audience-menu strong{font-size:13px;font-weight:650}.audience-menu small{font-size:11px;color:#92929a}#pollComposer:not([hidden]){display:block!important}
+#composer>.compose-bottom{display:flex!important;margin:0!important;padding:0!important;justify-content:flex-end!important}
+#composer>.compose-bottom:last-child{display:none!important}
+#publishBtn{display:inline-flex!important;position:fixed!important;right:18px!important;bottom:calc(91px + env(safe-area-inset-bottom))!important;z-index:1100!important;align-items:center!important;justify-content:center!important;min-width:105px!important;padding:11px 20px!important;border:0!important;border-radius:999px!important;background:#fff!important;color:#050506!important;font-size:14px!important;font-weight:750!important;box-shadow:0 5px 22px rgba(255,255,255,.13)!important}
+#publishBtn:disabled{opacity:.45!important}
+.confess-global-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body{padding-bottom:0!important}
+#publishBtn{bottom:calc(18px + env(safe-area-inset-bottom))!important}
+@media(max-width:620px){#composer{padding:19px 17px 130px!important}#postBody{min-height:12vh!important;height:12vh!important}#publishBtn{right:17px!important}}
+
+.publish-crane-button{position:fixed!important;left:17px!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;z-index:1100!important;width:48px!important;height:48px!important;display:grid!important;place-items:center!important;padding:0!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:16px!important;background:rgba(255,255,255,.09)!important;color:#fff!important;font-size:23px!important;line-height:1!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;box-shadow:0 5px 22px rgba(0,0,0,.25)!important}
+.publish-crane-button:active{transform:scale(.96)}
+/* Le titre reste fixe ; Annuler traverse le centre, descend au milieu puis remonte si ignoré */
+.publish-compose-header{position:sticky!important}
+.publish-compose-header>strong{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;white-space:nowrap!important}
+body.stash-crane-lowered #cancelPublish,
+body.stash-crane-returning #cancelPublish{
+ position:fixed!important;top:10px!important;left:17px!important;right:auto!important;
+ z-index:1201!important;justify-self:auto!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:36px!important;padding:8px 13px!important;
+ border:1px solid rgba(255,255,255,.22)!important;border-radius:12px!important;
+ background:rgba(25,25,29,.92)!important;color:#fff!important;
+ box-shadow:0 5px 20px rgba(0,0,0,.32)!important;
+ backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+}
+body.stash-crane-lowered #cancelPublish{animation:stash-crane-button-path 3.2s cubic-bezier(.22,.72,.25,1) forwards!important}
+body.stash-crane-returning #cancelPublish{animation:stash-crane-button-return 3.2s cubic-bezier(.22,.72,.25,1) forwards!important}
+body.stash-crane-lowered #cancelPublish::before,
+body.stash-crane-returning #cancelPublish::before{
+ content:"";position:absolute;left:50%;bottom:calc(100% - 1px);
+ width:2px;height:0;transform:translateX(-50%);
+ background:repeating-linear-gradient(to bottom,rgba(235,220,190,.95) 0 7px,rgba(235,220,190,.22) 7px 11px);
+ filter:drop-shadow(0 0 2px rgba(255,255,255,.2));pointer-events:none;
+}
+body.stash-crane-lowered #cancelPublish::before{animation:stash-crane-rope 3.2s cubic-bezier(.22,.72,.25,1) forwards}
+body.stash-crane-returning #cancelPublish::before{animation:stash-crane-rope-return 3.2s cubic-bezier(.22,.72,.25,1) forwards}
+@keyframes stash-crane-button-path{
+ 0%{transform:translate(0,0)}
+ 22%{transform:translateX(calc(50vw - 17px - 50%))}
+ 100%{transform:translate(calc(50vw - 17px - 50%),calc(100dvh - 124px - env(safe-area-inset-bottom)))}
+}
+@keyframes stash-crane-button-return{
+ 0%{transform:translate(calc(50vw - 17px - 50%),calc(100dvh - 124px - env(safe-area-inset-bottom)))}
+ 78%{transform:translate(calc(50vw - 17px - 50%),0)}
+ 100%{transform:translate(0,0)}
+}
+@keyframes stash-crane-rope{to{height:calc(100dvh - 124px - env(safe-area-inset-bottom))}}
+@keyframes stash-crane-rope-return{from{height:calc(100dvh - 124px - env(safe-area-inset-bottom))}to{height:0}}
+@media(prefers-reduced-motion:reduce){
+ body.stash-crane-lowered #cancelPublish,body.stash-crane-returning #cancelPublish{animation-duration:.01ms!important}
+ body.stash-crane-lowered #cancelPublish::before,body.stash-crane-returning #cancelPublish::before{animation-duration:.01ms}
+}
+
+</style>
+<style id="stash-nav-message-badge-style">.confess-global-nav a[data-nav="messages"]{position:relative!important}.confess-global-nav a[data-nav="messages"] .stash-nav-message-count{position:absolute!important;top:0!important;left:calc(50% + 9px)!important;z-index:6!important;display:flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;font-family:Arial,Helvetica,sans-serif!important;font-size:10px!important;font-weight:900!important;line-height:16px!important;opacity:1!important;visibility:inherit!important;white-space:nowrap!important}.confess-global-nav a[data-nav="messages"] .stash-nav-message-count[hidden]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}</style></head>
+<body>
+<header class="publish-compose-header">
+ <button type="button" class="publish-cancel" id="cancelPublish">Annuler</button>
+ <strong>Modifier la publication</strong>
+ <div class="topright" aria-hidden="true" style="display:none"><button class="msgbtn" id="messagesBtn">💬</button><button class="bell" id="notificationsBtn">🔔<span class="bell-count" id="notificationCount" hidden>0</span></button><button class="pill" id="authBtn">Se connecter</button><div class="avatar" id="userAvatar">?</div></div>
+</header>
+<div class="layout">
+ <aside class="side leftside">
+  <div class="sidecard">
+   <div class="side-title">Menu</div>
+   <button class="navitem active" id="homeNav"><span>⌂</span> Fil d'actualité</button>
+  <button class="navitem" id="publishNav"><span>＋</span> Publier une confession</button>
+  <button class="navitem" id="exploreNav"><span>⌕</span> Explorer</button>
+   <button class="navitem" id="savedNav"><span>▣</span> Publications enregistrées</button>
+   <button class="navitem" id="messagesNav"><span>💬</span> Messages privés</button>
+   <button class="navitem" id="profileNav"><span>◉</span> Mon profil</button>
+  </div>
+  <div class="sidecard" style="margin-top:13px"><div class="side-title">Explorer les thèmes</div><div class="category-list" id="categories"><div class="loading">Chargement…</div></div></div>
+ </aside>
+ <main class="center">
+  <section class="welcome"><h1>Bienvenue dans la conversation ✨</h1><p>Ici, chaque histoire mérite d'être entendue. Lis, réagis, partage… à ton rythme.</p></section>
+  <section class="composer" id="composer">
+   <div class="publish-author-row"><div class="avatar publish-author-avatar" id="composeAvatar">?</div><div class="publish-author-identity"><strong id="composeTitle">@membre</strong><small id="composeSub">Publier sur STASH</small></div></div>
+   <textarea class="compose-input" id="postBody" maxlength="5000" placeholder="Qu'est-ce que tu as sur le cœur ?"></textarea>
+   <div class="publish-options-toolbar"><div class="audience-control"><button type="button" class="publish-option-button" id="toggleAudience" aria-label="Choisir qui peut voir la publication" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span id="audienceLabel">Tout le monde</span><svg class="audience-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div class="audience-menu" id="audienceMenu" hidden><button type="button" data-audience="public"><strong>Tout le monde</strong><small>Visible par tous sur STASH</small></button><button type="button" data-audience="followers"><strong>Mes abonnés</strong><small>Visible uniquement par tes abonnés</small></button></div></div><button type="button" class="publish-option-button" id="togglePoll" aria-label="Ajouter un sondage" title="Ajouter un sondage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15v-4M13 15V7M18 15V9"/></svg><span>Sondage</span></button></div>
+   <div id="pollComposer" hidden style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#ffffff08"><strong style="display:block;margin-bottom:8px">Les choix du sondage</strong><div id="pollOptionInputs" style="display:grid;gap:7px"><input class="field poll-option-input" maxlength="160" placeholder="Choix 1"><input class="field poll-option-input" maxlength="160" placeholder="Choix 2"></div><button type="button" class="action" id="addPollOption" style="margin-top:8px">＋ Ajouter un choix</button><button type="button" class="action" id="removePoll" style="margin-top:8px">Retirer le sondage</button></div>
+   <div class="compose-bottom"><div class="compose-controls">
+    <select class="field" id="postCategory" aria-label="Catégorie" style="display:none"><option value="confession">STASHion</option></select><div id="categoryScroller" class="publish-category-scroller" role="group" aria-label="Choisir une catégorie"></div>
+    <label class="anon-label"><input type="checkbox" id="anonymous"> Publier anonymement</label>
+   </div><button type="button" class="publish-crane-button" aria-label="Outil grue">🏗️</button><button class="primary" id="publishBtn">Publier</button></div>
+   <div class="compose-bottom" style="margin-top:9px"><small id="draftStatus" style="color:var(--muted);font-size:11px">Brouillon synchronisé avec ton compte</small><button type="button" class="action" id="clearDraft" style="padding:6px 8px">Effacer le brouillon</button></div>
+  </section>
+  <div class="feed-head"><h2 id="feedTitle">Le fil STASH</h2><select id="sortSelect"><option value="new">Plus récents</option><option value="popular">Populaires</option></select></div>
+  <div style="display:flex;gap:8px;margin:0 0 10px"><input id="feedSearch" class="field" type="search" maxlength="100" placeholder="🔎 Rechercher dans les publications…" style="flex:1;min-width:0"><button id="feedSearchBtn" class="action" style="padding:10px 14px;border:1px solid var(--line);border-radius:12px">Rechercher</button></div>
+  <div id="feedTabs" style="display:flex;gap:8px;margin:0 0 12px"><button type="button" class="action selected" data-feed="all" style="flex:1;border:1px solid var(--line);border-radius:12px;padding:11px">✨ Pour toi</button><button type="button" class="action" data-feed="following" style="flex:1;border:1px solid var(--line);border-radius:12px;padding:11px">👥 Abonnements</button></div>
+  <div id="visibilityFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px"><button type="button" class="action selected" data-visibility="all">Toutes</button><button type="button" class="action" data-visibility="anonymous">🎭 Anonymes</button><button type="button" class="action" data-visibility="pseudo">👤 Sous pseudo</button></div>
+  <div id="feed"><div class="loading">On prépare le fil…</div></div>
+ </main>
+ <aside class="side rightside">
+  <div class="rightcard"><h3>💬 Ici, on s'écoute.</h3><p>STASH est un espace de partage. Reste respectueux, même quand tu n'es pas d'accord.</p><div class="rule"><p>Tu peux choisir d'apparaître sous ton pseudo ou de publier anonymement, à chaque publication.</p></div></div>
+  <div class="rightcard"><h3>🛡️ Un espace plus sûr</h3><p>Ne partage jamais tes mots de passe, coordonnées bancaires ou informations privées dans une publication publique.</p></div>
+ </aside>
+</div>
+<nav class="bottomnav confess-global-nav stash-threads-nav" aria-label="Navigation principale">
+<a href="./index.html" data-nav="home" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.8 12 3.8l8.5 7v9a1.7 1.7 0 0 1-1.7 1.7h-14a1.7 1.7 0 0 1-1.7-1.7z"/><path d="M9 21.3v-7h6v7"/></svg></a>
+<a href="./messages.html" data-nav="messages" aria-label="Messages" title="Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.7-.8L4 19l1-3.7a7.2 7.2 0 0 1-1-3.8A7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg></a>
+<a href="./publish.html" data-nav="publish" class="nav-publish-center" aria-label="Publier" title="Publier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+<a href="./notifications.html" data-nav="notifications" aria-label="Activité" title="Activité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5.2-8.2 10.2-8.2 10.2S3.8 14 3.8 8.8A4.3 4.3 0 0 1 12 6.4a4.3 4.3 0 0 1 8.2 2.4Z"/></svg><span class="stash-nav-notif-count" id="stashNavNotifCount" hidden>0</span></a>
+<a href="./profile.html" data-nav="profile" aria-label="Profil" title="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.7-3.5 3.2-5.3 7.5-5.3s6.8 1.8 7.5 5.3"/></svg></a>
+</nav><style id="stash-nav-notification-badge">
+.confess-global-nav a[data-nav="notifications"]{position:relative!important}
+.confess-global-nav .stash-nav-notif-count{position:absolute!important;top:0!important;left:calc(50% + 9px)!important;z-index:5!important;display:flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#fff!important;color:#080808!important;font:800 9px/1 Inter,system-ui,sans-serif!important;letter-spacing:-.2px;box-shadow:0 1px 5px #0008}
+.confess-global-nav .stash-nav-notif-count[hidden]{display:none!important}
+</style><style id="stash-nav-notification-badge-contrast">
+.confess-global-nav a[data-nav="notifications"] .stash-nav-notif-count,.confess-global-nav a[data-nav="notifications"] .stash-nav-notif-count:visited{position:absolute!important;top:0!important;left:calc(50% + 9px)!important;display:flex!important;align-items:center!important;justify-content:center!important;min-width:17px!important;width:auto!important;height:17px!important;padding:0 4px!important;border-radius:999px!important;background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;font-family:Arial,Helvetica,sans-serif!important;font-size:10px!important;font-weight:900!important;line-height:17px!important;letter-spacing:0!important;text-indent:0!important;opacity:1!important;visibility:inherit!important;z-index:20!important;text-shadow:none!important;white-space:nowrap!important}
+.confess-global-nav a[data-nav="notifications"] .stash-nav-notif-count[hidden]{display:none!important}
+</style><style id="stash-nav-notification-hidden-fix">.confess-global-nav a[data-nav="notifications"] .stash-nav-notif-count[hidden]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+/* STASH — rendu des photos identique au format de la page profil */
+.avatar,.post-avatar,.comment-avatar,.settings-person-avatar,.symbol,.publish-author-avatar,#avatar,#userAvatar,#composeAvatar{border-radius:50%!important;overflow:hidden!important;}
+.avatar img,.post-avatar img,.comment-avatar img,.settings-person-avatar img,.symbol img,.publish-author-avatar img,#avatar img,#userAvatar img,#composeAvatar img{display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;}
+</style><script id="stash-nav-notification-counter">
+(()=>{const badge=document.getElementById('stashNavNotifCount');if(!badge||!window.supabase)return;
+const client=window.supabase.createClient('https://hhntssweslmmqskhoaje.supabase.co','sb_publishable_QTzVtS2OeSMsL6lHZZ1WLA_BnGPLpy3');
+let activeUser=null,channel=null;
+async function refresh(){const {data:{session}}=await client.auth.getSession();const id=session?.user?.id||null;
+if(!id){badge.hidden=true;if(channel){client.removeChannel(channel);channel=null}activeUser=null;return}
+if(activeUser!==id){if(channel)client.removeChannel(channel);activeUser=id;channel=client.channel('stash-nav-count-'+id).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'user_id=eq.'+id},()=>refresh()).subscribe();}
+const {count,error}=await client.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',id).eq('is_read',false);
+if(error){console.warn('STASH notification badge:',error.message);badge.hidden=true;return}
+const n=count||0;badge.textContent=n>99?'99+':String(n);badge.hidden=n===0;
+}
+client.auth.onAuthStateChange(()=>setTimeout(refresh,0));window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});refresh();
+})();
+</script>
+<div class="overlay" id="commentsOverlay"><section class="modal"><div class="modalhead"><h3>La discussion</h3><button class="close" id="closeComments">Fermer ✕</button></div><div id="commentSort" style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="action selected" data-comment-sort="recent" style="border:1px solid var(--line);border-radius:10px">🕒 Plus récents</button><button type="button" class="action" data-comment-sort="popular" style="border:1px solid var(--line);border-radius:10px">❤️ Plus aimés</button></div><div id="commentsList"></div><div class="rule"><div class="replying" id="replyingBar"><span id="replyingText">Réponse à un commentaire</span><button type="button" id="cancelReply">Annuler ✕</button></div><textarea class="compose-input" id="commentBody" placeholder="Écris une réponse…" style="min-height:65px"></textarea><div class="compose-bottom"><label class="anon-label"><input type="checkbox" id="commentAnonymous"> Répondre anonymement</label><button class="primary" id="sendComment">Répondre</button></div></div></section></div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+const URL='https://hhntssweslmmqskhoaje.supabase.co';
+const KEY='sb_publishable_QTzVtS2OeSMsL6lHZZ1WLA_BnGPLpy3';
+const db=window.supabase.createClient(URL,KEY);
+const $=id=>document.getElementById(id);
+let session=null,profile=null,categories=[],currentCategory=null,currentSearch='',currentVisibility='all',currentFeed='all',savedOnly=false,activePost=null,postsCache=[],feedOffset=0,feedHasMore=true;
+const editParams=new URLSearchParams(location.search);
+const editingPostId=editParams.get('id');
+if(!editingPostId){location.replace('index.html');return;}
+const startFreshComposer=false;
+let editingPollExists=false;
+function draftKey(){return session?.user?.id?'confess_draft_'+session.user.id:null}
+function updateDraftStatus(message){const el=$('draftStatus');if(el)el.textContent=message}
+let draftTimer=null,draftCloudLoaded=false,draftUserEdited=false,draftLoadedForUser=null,draftWriteQueue=Promise.resolve();
+function applyDraft(draft){
+ if(!draft||typeof draft.body!=='string')return;
+ $('postBody').value=draft.body;
+ const category=draft.category||draft.category_slug;
+ if(category&&Array.from($('postCategory').options).some(o=>o.value===category))$('postCategory').value=category;
+ $('anonymous').checked=!!(draft.anonymous??draft.is_anonymous);
+ const options=Array.isArray(draft.pollOptions)?draft.pollOptions:Array.isArray(draft.poll_options)?draft.poll_options:[];
+ if(options.length>=2){
+  $('pollComposer').hidden=false;
+  $('pollOptionInputs').innerHTML=options.slice(0,6).map((v,i)=>'<input class="field poll-option-input" maxlength="160" placeholder="Choix '+(i+1)+'" value="'+esc(v)+'">').join('');
+ }
+}
+function localDraft(){
+ const key=draftKey();if(!key)return null;
+ try{const raw=localStorage.getItem(key);if(!raw)return null;const draft=JSON.parse(raw);return draft&&typeof draft.body==='string'&&draft.body.trim()?draft:null}
+ catch(error){console.warn('Brouillon STASH illisible:',error);return null}
+}
+function draftPayload(draft){
+ return {user_id:session.user.id,body:draft.body,category_slug:draft.category||draft.category_slug||null,is_anonymous:!!(draft.anonymous??draft.is_anonymous),poll_options:Array.isArray(draft.pollOptions)?draft.pollOptions.slice(0,6):Array.isArray(draft.poll_options)?draft.poll_options.slice(0,6):[],updated_at:draft.updated_at||new Date().toISOString()};
+}
+async function writeDraftToCloud(draft){
+ if(!session||!draftCloudLoaded)return null;
+ const payload=draftPayload(draft);
+ const task=draftWriteQueue.then(async()=>{
+  if(!session||session.user.id!==payload.user_id||!draftCloudLoaded)return null;
+  const {error}=await db.from('post_drafts').upsert(payload,{onConflict:'user_id'});
+  return error||null;
+ });
+ draftWriteQueue=task.then(()=>undefined,()=>undefined);
+ return task;
+}
+async function deleteCloudDraft(){
+ if(!session)return;
+ const userId=session.user.id;
+ await draftWriteQueue;
+ if(!session||session.user.id!==userId)return;
+ const {error}=await db.from('post_drafts').delete().eq('user_id',userId);
+ if(error)console.warn('Suppression du brouillon cloud impossible:',error);
+}
+async function restoreDraft(){
+ const key=draftKey();if(!key)return;
+ draftCloudLoaded=false;draftUserEdited=false;
+ const local=localDraft();
+ const {data:remote,error}=await db.from('post_drafts').select('body,category_slug,is_anonymous,poll_options,updated_at').eq('user_id',session.user.id).maybeSingle();
+ if(draftUserEdited){draftCloudLoaded=true;saveDraft();return}
+ if(error){
+  console.warn('Lecture du brouillon cloud impossible:',error);
+  if(local){applyDraft(local);updateDraftStatus('Brouillon local retrouvé · synchronisation indisponible')}
+  draftCloudLoaded=true;return;
+ }
+ const cloud=remote?{body:remote.body,category_slug:remote.category_slug,anonymous:remote.is_anonymous,pollOptions:remote.poll_options,updated_at:remote.updated_at}:null;
+ const localTime=local?new Date(local.updated_at||0).getTime():0;
+ const cloudTime=cloud?new Date(cloud.updated_at||0).getTime():0;
+ const chosen=cloud&&(!local||cloudTime>=localTime)?cloud:local;
+ draftCloudLoaded=true;
+ if(!chosen){updateDraftStatus('Brouillon automatique activé · synchronisation prête');return}
+ applyDraft(chosen);
+ try{localStorage.setItem(key,JSON.stringify(chosen))}catch(error){console.warn('Cache local du brouillon indisponible:',error)}
+ if(chosen===local){
+  const syncError=await writeDraftToCloud(local);
+  updateDraftStatus(syncError?'Brouillon conservé sur cet appareil · cloud indisponible':'Brouillon synchronisé avec ton compte ✓');
+ }else updateDraftStatus('Brouillon retrouvé depuis ton compte ☁️');
+}
+function saveDraft(){
+ if(editingPostId)return;
+ const key=draftKey();if(!key)return;
+ draftUserEdited=true;clearTimeout(draftTimer);
+ const body=$('postBody').value.trim();
+ if(!body){
+  updateDraftStatus('Brouillon vide');
+  draftTimer=setTimeout(async()=>{
+   try{localStorage.removeItem(key)}catch(error){console.warn(error)}
+   if(draftCloudLoaded)await deleteCloudDraft();
+   updateDraftStatus('Aucun brouillon en attente');
+  },450);
+  return;
+ }
+ const draft={body,category:$('postCategory').value,anonymous:$('anonymous').checked,pollOptions:$('pollComposer').hidden?[]:Array.from(document.querySelectorAll('.poll-option-input')).map(x=>x.value),updated_at:new Date().toISOString()};
+ updateDraftStatus('Enregistrement du brouillon…');
+ draftTimer=setTimeout(async()=>{
+  let localSaved=true;
+  try{localStorage.setItem(key,JSON.stringify(draft))}catch(error){localSaved=false;console.warn(error)}
+  if(!draftCloudLoaded){updateDraftStatus(localSaved?'Brouillon enregistré · synchronisation en attente':'Stockage indisponible sur cet appareil');return}
+  const cloudError=await writeDraftToCloud(draft);
+  if(cloudError){console.warn('Synchronisation du brouillon impossible:',cloudError);updateDraftStatus(localSaved?'Brouillon enregistré sur cet appareil · cloud indisponible':'Échec de sauvegarde du brouillon')}
+  else updateDraftStatus('Brouillon synchronisé avec ton compte ✓');
+ },450);
+}
+function clearDraft(){
+ const key=draftKey();draftUserEdited=true;
+ if(key){try{localStorage.removeItem(key)}catch(error){console.warn(error)}}
+ clearTimeout(draftTimer);$('postBody').value='';$('anonymous').checked=false;selectedAudience='public';$('audienceLabel').textContent=audienceNames.public;$('pollComposer').hidden=true;
+ $('pollOptionInputs').innerHTML='<input class="field poll-option-input" maxlength="160" placeholder="Choix 1"><input class="field poll-option-input" maxlength="160" placeholder="Choix 2">';
+ if(draftCloudLoaded)deleteCloudDraft();
+ updateDraftStatus('Brouillon effacé');toast('Ton brouillon a été effacé.');
+}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2800)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function ago(v){const sec=Math.max(0,(Date.now()-new Date(v).getTime())/1000);if(sec<60)return "à l'instant";if(sec<3600)return Math.floor(sec/60)+' min';if(sec<86400)return Math.floor(sec/3600)+' h';if(sec<604800)return Math.floor(sec/86400)+' j';return new Date(v).toLocaleDateString('fr-FR')}
+async function loadNotificationCount(){if(!session){$('notificationCount').hidden=true;return}const {count,error}=await db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',session.user.id).eq('is_read',false);if(error){console.warn(error);return}const n=count||0;$('notificationCount').textContent=n>99?'99+':String(n);$('notificationCount').hidden=n===0}
+let notificationChannel=null,notificationChannelUser=null;
+function startNotificationRealtime(){
+ const userId=session?.user?.id||null;
+ if(!userId){if(notificationChannel){db.removeChannel(notificationChannel);notificationChannel=null;notificationChannelUser=null}return}
+ if(notificationChannel&&notificationChannelUser===userId)return;
+ if(notificationChannel)db.removeChannel(notificationChannel);
+ notificationChannelUser=userId;
+ notificationChannel=db.channel('confess-notifications-'+userId)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+userId},payload=>{
+   loadNotificationCount();
+   if(document.visibilityState==='visible')toast('Tu as une nouvelle notification 🔔');
+  })
+  .subscribe(status=>{if(status==='SUBSCRIBED')loadNotificationCount()});
+}
+function setUser(){const name=profile?.username||session?.user?.email?.split('@')[0]||'membre';$('userAvatar').innerHTML=profile?.avatar_path?'<img alt="Photo de profil" src="'+esc(db.storage.from('confess-avatars').getPublicUrl(profile.avatar_path).data.publicUrl)+'">':esc(name[0].toUpperCase());const avatar=$('composeAvatar');avatar.textContent=name[0].toUpperCase();avatar.innerHTML='';if(profile?.avatar_path){const {data}=db.storage.from('confess-avatars').getPublicUrl(profile.avatar_path);avatar.innerHTML='<img alt="Photo de profil" src="'+esc(data.publicUrl)+'">'}else{avatar.textContent=name[0].toUpperCase()}$('composeTitle').textContent='@'+name;$('composeSub').textContent=session?'Publier sur STASH':'Connecte-toi pour publier';$('authBtn').textContent=session?'Mon compte':'Se connecter';if(!session)updateDraftStatus('Connecte-toi pour synchroniser tes brouillons')}
+async function loadSession(){
+ const {data}=await db.auth.getSession();session=data.session;profile=null;
+ if(session){const {data:p}=await db.from('profiles').select('username,avatar_path').eq('id',session.user.id).maybeSingle();profile=p}
+ setUser();
+ if(!session){draftLoadedForUser=null;draftCloudLoaded=false;toast('Connecte-toi pour modifier cette publication.');location.replace('auth.html');return}
+ draftLoadedForUser=session.user.id;draftCloudLoaded=false;draftUserEdited=false;
+ updateDraftStatus('Mode modification · aucun brouillon chargé');
+ loadNotificationCount();startNotificationRealtime();
+}
+async function loadCategories(){const {data,error}=await db.from('categories').select('id,slug,label,sort_order').eq('is_active',true).order('sort_order');if(error){console.error(error);return}categories=data||[];$('categories').innerHTML='<button class="cat active" data-cat="">✨ Tout voir</button>'+categories.map(c=>`<button class="cat" data-cat="${esc(c.slug)}"># ${esc(c.label)}</button>`).join('');$('postCategory').innerHTML=categories.map(c=>`<option value="${esc(c.slug)}">${esc(c.label)}</option>`).join('');$('categoryScroller').innerHTML=categories.map((c,i)=>`<button type="button" class="publish-category-chip${i===0?' active':''}" data-publish-category="${esc(c.slug)}">${esc(c.label)}</button>`).join('');$('categoryScroller').querySelectorAll('[data-publish-category]').forEach(b=>b.addEventListener('click',()=>{$('postCategory').value=b.dataset.publishCategory;$('categoryScroller').querySelectorAll('[data-publish-category]').forEach(x=>x.classList.toggle('active',x===b));saveDraft()}));$('categories').querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{currentCategory=b.dataset.cat||null;savedOnly=false;updateCategoryUI();loadFeed()}))}
+async function loadEditPost(){
+ if(!editingPostId)return;
+ if(!session){toast('Connecte-toi pour modifier cette publication.');location.href='auth.html';return}
+ const {data:post,error}=await db.from('posts').select('id,body,is_anonymous,author_profile_id,category_id').eq('id',editingPostId).maybeSingle();
+ if(error||!post){console.error('Chargement publication à modifier:',error);toast('Publication introuvable.');location.href='index.html';return}
+ if(post.author_profile_id!==session.user.id){toast('Tu ne peux modifier que tes propres publications.');location.href='index.html';return}
+ $('postBody').value=post.body||'';
+ $('anonymous').checked=!!post.is_anonymous;
+ const category=categories.find(item=>item.id===post.category_id);
+ if(category){$('postCategory').value=category.slug;$('categoryScroller').querySelectorAll('[data-publish-category]').forEach(button=>button.classList.toggle('active',button.dataset.publishCategory===category.slug))}
+ const {data:poll,error:pollError}=await db.from('polls').select('post_id,closes_at').eq('post_id',editingPostId).maybeSingle();
+ if(pollError){console.error('Chargement sondage:',pollError);toast('Impossible de charger le sondage.');return}
+ if(poll){
+  editingPollExists=true;
+  const {data:options,error:optionsError}=await db.from('poll_options').select('id,label,sort_order').eq('post_id',editingPostId).order('sort_order',{ascending:true});
+  if(optionsError){console.error('Chargement choix du sondage:',optionsError);toast('Impossible de charger les choix du sondage.');return}
+  $('pollOptionInputs').innerHTML=(options||[]).map((option,index)=>'<input class="field poll-option-input" maxlength="160" placeholder="Choix '+(index+1)+'" data-option-id="'+esc(option.id)+'" value="'+esc(option.label)+'">').join('');
+  $('pollComposer').hidden=false;
+  $('removePoll').hidden=true;
+  $('draftStatus').textContent=poll.closes_at&&new Date(poll.closes_at)<=new Date()?'Modification du sondage clôturé':'Modification de la publication et de son sondage';
+ }else{
+  editingPollExists=false;
+  $('pollComposer').hidden=true;
+  $('draftStatus').textContent='Modification de la publication';
+ }
+ const heading=document.querySelector('.publish-compose-header>strong');
+ if(heading)heading.textContent='Modifier la publication';
+ $('publishBtn').textContent='Enregistrer les modifications';
+ $('postBody').placeholder='Modifie ta publication…';
+ $('postBody').focus({preventScroll:true});
+}
+function updateCategoryUI(){
+ $('categories').querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('active',(b.dataset.cat||'')===(currentCategory||'')));
+ $('feedTitle').textContent=savedOnly?'Publications enregistrées':currentFeed==='following'?'Fil de tes abonnements':currentCategory?'# '+(categories.find(c=>c.slug===currentCategory)?.label||'Thème'):currentSearch?'Résultats de recherche':'Le fil STASH';
+ document.querySelectorAll('[data-visibility]').forEach(b=>b.classList.toggle('selected',b.dataset.visibility===currentVisibility));
+ document.querySelectorAll('[data-feed]').forEach(b=>b.classList.toggle('selected',b.dataset.feed===currentFeed));
+}
+function renderLoadMoreButton(){const old=$('loadMorePosts');if(old)old.remove();if(!feedHasMore)return;const more=document.createElement('button');more.id='loadMorePosts';more.className='action';more.textContent='Charger plus de publications';more.style.cssText='display:block;width:100%;padding:14px;margin:14px 0 24px;border:1px solid var(--line);border-radius:14px;font-weight:750';more.onclick=()=>loadFeed(false);$('feed').after(more)}
+async function loadFeed(reset=true){
+ if(reset){feedOffset=0;feedHasMore=true;postsCache=[];$('feed').innerHTML='<div class="loading">Chargement du fil…</div>'}else{const more=$('loadMorePosts');if(more){more.disabled=true;more.textContent='Chargement…'}}
+ let followedIds=null;
+ if(currentFeed==='following'){
+  if(!session){feedHasMore=false;$('feed').innerHTML='<div class="empty">Connecte-toi pour retrouver les confessions des personnes que tu suis.<br><br><button class="action" type="button" onclick="location.href=\'auth.html\'">Se connecter</button></div>';renderLoadMoreButton();return}
+  const {data:follows,error:followError}=await db.from('user_follows').select('followed_id').eq('follower_id',session.user.id).order('created_at',{ascending:false});
+  if(followError){feedHasMore=false;$('feed').innerHTML='<div class="empty">Impossible de charger tes abonnements pour le moment.</div>';console.error(followError);return}
+  followedIds=[...new Set((follows||[]).map(x=>x.followed_id).filter(id=>id&&id!==session.user.id))];
+  if(!followedIds.length){feedHasMore=false;$('feed').innerHTML='<div class="empty">Tu ne suis encore personne 👀<br><br>Explore STASH pour découvrir des membres et les suivre.<br><br><button class="action" type="button" onclick="location.href=\'explore.html\'">Explorer les membres</button></div>';renderLoadMoreButton();return}
+ }
+ const linkedPostId=reset?new URLSearchParams(location.search).get('post'):null;
+ let query=db.from('posts').select('id,body,is_anonymous,author_label,author_profile_id,category_id,created_at').eq('status','published').order('created_at',{ascending:false}).range(feedOffset,feedOffset+39);
+ if(linkedPostId){query=query.eq('id',linkedPostId);followedIds=null;savedOnly=false}
+ else {
+  if(followedIds)query=query.in('author_profile_id',followedIds);
+  if(currentCategory){const cat=categories.find(c=>c.slug===currentCategory);if(cat)query=query.eq('category_id',cat.id)}
+  if(currentSearch)query=query.ilike('body','%'+currentSearch+'%');
+  if(currentVisibility==='anonymous')query=query.eq('is_anonymous',true);else if(currentVisibility==='pseudo')query=query.eq('is_anonymous',false);
+ }
+ const {data,error}=await query;if(error){if(reset)$('feed').innerHTML='<div class="empty">Impossible de charger le fil pour le moment.</div>';else{const more=$('loadMorePosts');if(more){more.disabled=false;more.textContent='Réessayer'}}console.error(error);return}
+ const pageRows=data||[];feedOffset+=pageRows.length;feedHasMore=pageRows.length===40;
+ let rows=reset?pageRows:[...postsCache,...pageRows];
+ if(session){
+  const [{data:muted},{data:blocked}]=await Promise.all([
+   db.from('user_mutes').select('muted_user_id').eq('user_id',session.user.id),
+   db.from('user_blocks').select('blocked_id').eq('blocker_id',session.user.id)
+  ]);
+  const hiddenAuthors=new Set([...(muted||[]).map(x=>x.muted_user_id),...(blocked||[]).map(x=>x.blocked_id)]);
+  if(hiddenAuthors.size)rows=rows.filter(post=>!post.author_profile_id||!hiddenAuthors.has(post.author_profile_id));
+ }
+ if(savedOnly){
+  if(!session){$('feed').innerHTML='<div class="empty">Connecte-toi pour retrouver tes publications enregistrées.</div>';return}
+  const {data:marks}=await db.from('post_bookmarks').select('post_id').eq('user_id',session.user.id);
+  const ids=new Set((marks||[]).map(x=>x.post_id));rows=rows.filter(p=>ids.has(p.id));
+ }
+ const ids=rows.map(p=>p.id);let reactions=[],comments=[],marks=[];
+ if(ids.length){
+  const r=await db.from('post_reactions').select('post_id,user_id,reaction').in('post_id',ids);reactions=r.data||[];
+  const c=await db.from('comments').select('post_id').in('post_id',ids);comments=c.data||[];
+  if(session){const m=await db.from('post_bookmarks').select('post_id').eq('user_id',session.user.id).in('post_id',ids);marks=m.data||[]}
+ }
+ const counts={};reactions.forEach(r=>{counts[r.post_id]=(counts[r.post_id]||0)+1});
+ const commentCounts={};comments.forEach(c=>{commentCounts[c.post_id]=(commentCounts[c.post_id]||0)+1});
+ const liked=new Set(reactions.filter(r=>session&&r.user_id===session.user.id).map(r=>r.post_id));
+ const bookmarked=new Set(marks.map(m=>m.post_id));
+ if($('sortSelect').value==='popular')rows.sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0));
+ postsCache=rows;
+ if(!rows.length){if(reset)$('feed').innerHTML="<div class='empty'>Aucune publication ici pour le moment.<br>À toi d'ouvrir le bal 👀</div>";renderLoadMoreButton();return}
+ $('feed').innerHTML=rows.map(p=>{const category=p.categories?.label||'Discussion';return `<article class="post" data-post="${p.id}">
+  <div class="post-head"><div class="post-avatar">${p.is_anonymous?'🎭':'💬'}</div><div><div class="author">${!p.is_anonymous&&p.author_profile_id?`<button class="author-link" data-member="${p.author_profile_id}" style="border:0;background:none;color:inherit;font:inherit;font-weight:750;padding:0;text-align:left;cursor:pointer">${esc(p.author_label)}</button>`:esc(p.author_label)}</div><div class="meta">${ago(p.created_at)} · ${p.is_anonymous?'Publication anonyme':'Membre STASH'}</div></div><span class="category-badge">${esc(category)}</span></div>
+  <div class="post-body">${esc(p.body)}</div><div class="poll-slot" data-poll-slot="${p.id}"></div><div class="post-actions">
+   <button class="action ${liked.has(p.id)?'selected':''}" data-like="${p.id}">♡ ${counts[p.id]||0} J'aime</button>
+   <button class="action" data-comments="${p.id}">▢ ${commentCounts[p.id]||0} Réponses</button>
+   <button class="action ${bookmarked.has(p.id)?'selected':''}" data-save="${p.id}">${bookmarked.has(p.id)?'▣ Enregistré':'▢ Enregistrer'}</button>
+   <button class="action" data-report="${p.id}">⚑ Signaler</button>
+   <button class="action" data-share="${p.id}">↗️ Partager</button>
+   ${session&&p.author_profile_id===session.user.id?'<button class="action" data-edit="'+p.id+'">✏️ Modifier</button><button class="action" data-delete="'+p.id+'">🗑️ Supprimer</button>':''}
+  </div></article>`}).join('');
+ const pollQuery=await db.from('polls').select('post_id').in('post_id',ids);
+ const pollIds=(pollQuery.data||[]).map(x=>x.post_id);
+ for(const pollId of pollIds){
+  const result=await db.rpc('get_confess_poll_results',{p_post_id:pollId});
+  if(result.error||!result.data?.length)continue;
+  const options=result.data,total=Number(options[0].total_votes||0),mine=options.some(x=>x.my_vote);
+  const closed=options[0].closes_at&&new Date(options[0].closes_at)<=new Date();
+  const slot=document.querySelector('[data-poll-slot="'+pollId+'"]');if(!slot)continue;
+  slot.innerHTML='<div style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:#ffffff08"><strong>📊 Sondage</strong>'+options.map(o=>{const pct=total?Math.round(Number(o.votes)*100/total):0;return '<div style="margin-top:9px"><button type="button" class="action poll-vote" data-option="'+o.option_id+'" style="width:100%;text-align:left;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:10px;padding:9px"><span style="position:absolute;inset:0 auto 0 0;width:'+pct+'%;background:var(--pink);opacity:.15"></span><span style="position:relative;display:flex;justify-content:space-between;gap:8px"><span>'+esc(o.label)+(o.my_vote?' ✓':'')+'</span><b>'+pct+'%</b></span></button></div>'}).join('')+(mine||closed?'<small style="display:block;margin-top:8px;color:var(--muted)">'+(closed?'Sondage terminé':total+' personne'+(total>1?'s':'')+(total>1?' ont':' a')+' répondu')+'</small>':'<small style="display:block;margin-top:8px;color:var(--muted)">Choisis une réponse pour voter.</small>')+'</div>';
+ }
+ $('feed').querySelectorAll('[data-option]').forEach(b=>b.onclick=async()=>{if(!session)return toast('Connecte-toi pour voter.');const vote=await db.rpc('vote_confess_poll',{p_option_id:b.dataset.option});if(vote.error){toast('Vote impossible : '+vote.error.message);return}toast('Ton vote est enregistré ✓');loadFeed()});
+ $('feed').querySelectorAll('[data-like]').forEach(b=>b.onclick=()=>toggleLike(b.dataset.like));
+ $('feed').querySelectorAll('[data-member]').forEach(b=>b.onclick=()=>location.href='member.html?id='+encodeURIComponent(b.dataset.member));
+ $('feed').querySelectorAll('[data-comments]').forEach(b=>b.onclick=()=>openComments(b.dataset.comments));
+ $('feed').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>toggleSave(b.dataset.save));
+ $('feed').querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>reportPost(b.dataset.report));
+ $('feed').querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>sharePost(b.dataset.share));
+ $('feed').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editPost(b.dataset.edit));
+ $('feed').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deletePost(b.dataset.delete));
+ renderLoadMoreButton()
+ if(linkedPostId){const el=document.querySelector('[data-post=\"'+CSS.escape(linkedPostId)+'\"]');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='2px solid var(--pink)';el.style.transition='outline .25s';setTimeout(()=>el.style.outline='',2600);history.replaceState({},'',location.pathname+location.hash)}else if(reset){$('feed').innerHTML='<div class=\"empty\">Cette publication est introuvable ou n’est plus disponible.</div>';history.replaceState({},'',location.pathname+location.hash)}}
+}
+async function sharePost(id){
+ const post=postsCache.find(p=>p.id===id);if(!post)return;
+ const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('post',id);
+ const shareData={title:'Une publication sur STASH',text:post.body.slice(0,180),url:url.toString()};
+ if(navigator.share){try{await navigator.share(shareData);return}catch(error){if(error&&error.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url.toString());toast('Lien de la publication copié 🔗')}catch(error){prompt('Copie le lien de cette publication :',url.toString())}
+}
+async function toggleLike(id){if(!session)return toast('Connecte-toi pour réagir à une publication.');const {data:existing}=await db.from('post_reactions').select('post_id').eq('post_id',id).eq('user_id',session.user.id).maybeSingle();let result;if(existing)result=await db.from('post_reactions').delete().eq('post_id',id).eq('user_id',session.user.id);else result=await db.from('post_reactions').insert({post_id:id,user_id:session.user.id,reaction:'like'});if(result.error){toast('Action impossible : '+result.error.message);return}loadFeed()}
+async function toggleSave(id){if(!session)return toast('Connecte-toi pour enregistrer une publication.');const {data:existing}=await db.from('post_bookmarks').select('post_id').eq('post_id',id).eq('user_id',session.user.id).maybeSingle();let result;if(existing)result=await db.from('post_bookmarks').delete().eq('post_id',id).eq('user_id',session.user.id);else result=await db.from('post_bookmarks').insert({post_id:id,user_id:session.user.id});if(result.error){toast('Impossible de modifier tes enregistrements.');return}toast(existing?'Publication retirée des favoris.':'Publication enregistrée.');loadFeed()}
+let activeReply=null,activeCommentSort='recent',activeCommentRows=[];
+function updateCommentSortUI(){document.querySelectorAll('[data-comment-sort]').forEach(b=>b.classList.toggle('selected',b.dataset.commentSort===activeCommentSort))}
+async function openComments(id){
+ activePost=id;activeReply=null;$('replyingBar').classList.remove('show');$('commentsOverlay').classList.add('show');$('commentsList').innerHTML='<div class="loading">Chargement des réponses…</div>';
+ const {data,error}=await db.from('comments').select('id,body,author_label,created_at,updated_at,parent_comment_id,status').eq('post_id',id).in('status',['published','deleted']).order('created_at');
+ if(error){$('commentsList').textContent='Impossible de charger les réponses.';console.error(error);return}
+ const rows=data||[];activeCommentRows=rows;
+ if(!rows.length){$('commentsList').innerHTML='<div class="empty">Pas encore de réponse. Lance la discussion !</div>';updateCommentSortUI();return}
+ const ids=rows.map(x=>x.id),liveIds=rows.filter(x=>x.status==='published').map(x=>x.id);
+ let myCommentIds=new Set();
+ if(session){const {data:mine,error:mineError}=await db.rpc('get_my_confess_comment_ids',{p_comment_ids:ids});if(mineError)console.error(mineError);myCommentIds=new Set((mine||[]).map(x=>x.comment_id))}
+ let reactions=[];
+ if(liveIds.length){const {data,error:reactionError}=await db.from('comment_reactions').select('comment_id,user_id').in('comment_id',liveIds);if(reactionError)console.error(reactionError);reactions=data||[]}
+ const counts={},liked=new Set();
+ reactions.forEach(r=>{counts[r.comment_id]=(counts[r.comment_id]||0)+1;if(session&&r.user_id===session.user.id)liked.add(r.comment_id)});
+ const byId=new Map(rows.map(x=>[x.id,x]));
+ const score=x=>counts[x.id]||0;
+ const sortRows=list=>list.sort((a,b)=>activeCommentSort==='popular'?(score(b)-score(a)||new Date(b.created_at)-new Date(a.created_at)):(new Date(b.created_at)-new Date(a.created_at)));
+ const roots=sortRows(rows.filter(x=>!x.parent_comment_id||!byId.has(x.parent_comment_id)));
+ const children=sortRows(rows.filter(x=>x.parent_comment_id&&byId.has(x.parent_comment_id)));
+ updateCommentSortUI();
+ const renderComment=(x,isReply=false)=>{
+  const classes='comment'+(isReply?' reply':'')+(x.status==='deleted'?' deleted':'');
+  if(x.status==='deleted')return '<div class="'+classes+'" id="comment-'+x.id+'"><strong>Commentaire supprimé</strong><p>Ce commentaire a été supprimé par son auteur.</p><small>'+ago(x.created_at)+'</small></div>';
+  const edited=x.updated_at&&new Date(x.updated_at).getTime()>new Date(x.created_at).getTime()+1000;
+  const ownerActions=myCommentIds.has(x.id)?'<button type="button" data-edit-comment="'+x.id+'">✏️ Modifier</button><button type="button" data-delete-comment="'+x.id+'">🗑️ Supprimer</button>':'';
+  return '<div class="'+classes+'" id="comment-'+x.id+'"><strong>'+esc(x.author_label)+'</strong><p>'+esc(x.body)+'</p><small>'+ago(x.created_at)+(edited?' · Modifié':'')+'</small><div class="comment-actions"><button type="button" data-comment-like="'+x.id+'" class="'+(liked.has(x.id)?'selected':'')+'">♡ J’aime · '+(counts[x.id]||0)+'</button><button type="button" data-reply="'+x.id+'">↳ Répondre</button><button type="button" data-report-comment="'+x.id+'">⚑ Signaler</button>'+ownerActions+'</div></div>';
+ };
+ $('commentsList').innerHTML=roots.map(root=>renderComment(root)+children.filter(x=>x.parent_comment_id===root.id).map(child=>renderComment(child,true)).join('')).join('');
+ $('commentsList').querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{activeReply=b.dataset.reply;const target=byId.get(activeReply);$('replyingText').textContent='Réponse à '+(target?.author_label||'ce membre');$('replyingBar').classList.add('show');$('commentBody').placeholder='Écris une réponse…';$('commentBody').focus()});
+ $('commentsList').querySelectorAll('[data-comment-like]').forEach(b=>b.onclick=()=>toggleCommentLike(b.dataset.commentLike));
+ $('commentsList').querySelectorAll('[data-report-comment]').forEach(b=>b.onclick=()=>reportTarget('comment_id',b.dataset.reportComment));
+ $('commentsList').querySelectorAll('[data-edit-comment]').forEach(b=>b.onclick=()=>editComment(b.dataset.editComment));
+ $('commentsList').querySelectorAll('[data-delete-comment]').forEach(b=>b.onclick=()=>deleteComment(b.dataset.deleteComment));
+}
+async function editComment(id){
+ const row=activeCommentRows.find(x=>x.id===id);if(!session||!row||row.status!=='published')return;
+ const body=prompt('Modifie ta réponse (2 000 caractères maximum) :',row.body);if(body===null)return;
+ if(!body.trim()||body.trim().length>2000){toast('Ta réponse doit contenir entre 1 et 2 000 caractères.');return}
+ const {error}=await db.rpc('edit_confess_comment',{p_comment_id:id,p_body:body});
+ if(error){toast('Modification impossible : '+error.message);console.error(error);return}
+ toast('Ta réponse a été modifiée ✏️');await openComments(activePost);
+}
+async function deleteComment(id){
+ const row=activeCommentRows.find(x=>x.id===id);if(!session||!row||row.status!=='published')return;
+ if(!confirm('Supprimer définitivement le texte de cette réponse ? Les réponses associées resteront visibles.'))return;
+ const {error}=await db.rpc('delete_confess_comment',{p_comment_id:id});
+ if(error){toast('Suppression impossible : '+error.message);console.error(error);return}
+ toast('Ta réponse a été supprimée.');await openComments(activePost);loadFeed();
+}
+async function toggleCommentLike(id){
+ if(!session){toast('Connecte-toi pour aimer une réponse.');return}
+ const {data:existing,error:findError}=await db.from('comment_reactions').select('comment_id').eq('comment_id',id).eq('user_id',session.user.id).maybeSingle();
+ if(findError){toast('Impossible de vérifier ta réaction.');return}
+ let result;
+ if(existing)result=await db.from('comment_reactions').delete().eq('comment_id',id).eq('user_id',session.user.id);
+ else result=await db.from('comment_reactions').insert({comment_id:id,user_id:session.user.id,reaction:'like'});
+ if(result.error){toast('Réaction impossible.');console.error(result.error);return}
+ await openComments(activePost);
+}
+async function reportTarget(targetColumn,id){if(!session)return toast('Connecte-toi pour signaler ce contenu.');const choices=['spam','harassment','hate','violence','sexual','self_harm','privacy','other'];const labels=['Spam ou publicité','Harcèlement','Discours haineux','Violence ou menace','Contenu sexuel','Automutilation','Atteinte à la vie privée','Autre'];const pick=prompt('Motif du signalement :\n1. Spam ou publicité\n2. Harcèlement\n3. Discours haineux\n4. Violence ou menace\n5. Contenu sexuel\n6. Automutilation\n7. Atteinte à la vie privée\n8. Autre');if(!pick)return;const index=Number(pick)-1;if(!Number.isInteger(index)||index<0||index>=choices.length)return toast('Choisis un motif entre 1 et 8.');const details=prompt('Précisions (facultatif) :')||'';const payload={reporter_id:session.user.id,[targetColumn]:id,reason:choices[index],details:details.slice(0,2000)};const {error}=await db.from('reports').insert(payload);if(error){toast("Le signalement n'a pas pu être envoyé.");console.error(error)}else toast('Merci. Ton signalement a été transmis à la modération.')}
+async function reportPost(id){return reportTarget('post_id',id)}
+async function deletePost(id){
+ const post=postsCache.find(p=>p.id===id);
+ if(!post||!session||post.author_profile_id!==session.user.id)return;
+ if(!confirm('Supprimer cette publication de ton fil ? Les réponses et réactions seront conservées pour préserver l’historique.'))return;
+ const {error}=await db.from('posts').update({status:'deleted',updated_at:new Date().toISOString()}).eq('id',id).eq('author_profile_id',session.user.id);
+ if(error){console.error(error);toast('Impossible de supprimer cette publication.');return}
+ toast('Publication supprimée de ton fil.');await loadFeed();
+}
+async function editPost(id){
+ const post=postsCache.find(p=>p.id===id);
+ if(!post||!session||post.author_profile_id!==session.user.id)return;
+ location.href='publish.html?edit='+encodeURIComponent(id);
+}
+let selectedAudience='public';const audienceNames={public:'Tout le monde',followers:'Mes abonnés'};$('toggleAudience').onclick=()=>{const menu=$('audienceMenu');menu.hidden=!menu.hidden;$('toggleAudience').setAttribute('aria-expanded',String(!menu.hidden))};$('audienceMenu').addEventListener('click',event=>{const choice=event.target.closest('[data-audience]');if(!choice)return;selectedAudience=choice.dataset.audience;$('audienceLabel').textContent=audienceNames[selectedAudience];$('audienceMenu').hidden=true;$('toggleAudience').setAttribute('aria-expanded','false')});document.addEventListener('click',event=>{if(!event.target.closest('.audience-control')){$('audienceMenu').hidden=true;$('toggleAudience').setAttribute('aria-expanded','false')}});$('togglePoll').onclick=()=>{$('pollComposer').hidden=!$('pollComposer').hidden;if(!$('pollComposer').hidden&&!editingPostId)saveDraft()};
+$('addPollOption').onclick=()=>{const inputs=document.querySelectorAll('.poll-option-input');if(inputs.length>=6)return toast('Maximum 6 choix.');const input=document.createElement('input');input.className='field poll-option-input';input.maxLength=160;input.placeholder='Choix '+(inputs.length+1);$('pollOptionInputs').appendChild(input);input.addEventListener('input',saveDraft)};
+$('removePoll').onclick=()=>{if(editingPollExists)return toast('Pour conserver les votes, le sondage existant ne peut pas être supprimé ici.');$('pollComposer').hidden=true;$('pollOptionInputs').innerHTML='<input class="field poll-option-input" maxlength="160" placeholder="Choix 1"><input class="field poll-option-input" maxlength="160" placeholder="Choix 2">';saveDraft()};
+$('pollOptionInputs').addEventListener('input',saveDraft);$('postBody').addEventListener('input',saveDraft);$('postCategory').addEventListener('change',saveDraft);$('anonymous').addEventListener('change',saveDraft);$('clearDraft').onclick=clearDraft;
+$('cancelPublish').onclick=()=>location.href='index.html?post='+encodeURIComponent(editingPostId);
+$('publishBtn').onclick=async()=>{
+ // Revalide la session au clic si le chargement initial n'est pas terminé.
+ if(!session){try{await loadSession()}catch(error){console.error('Vérification de session impossible:',error)}}
+ if(!session){toast('Ta connexion a expiré. Reconnecte-toi puis réessaie.');return}
+ const body=$('postBody').value.trim();if(!body)return toast('Écris quelque chose avant de publier.');
+ if(body.length>5000)return toast('Maximum 5 000 caractères.');
+ const optionInputs=Array.from(document.querySelectorAll('.poll-option-input'));
+ const options=(editingPollExists||!$('pollComposer').hidden)?optionInputs.map(input=>({id:input.dataset.optionId||null,label:input.value.trim()})).filter(option=>option.label):[];
+ if((editingPollExists||!$('pollComposer').hidden)&&(options.length<2||options.length>6))return toast('Un sondage doit avoir entre 2 et 6 choix.');
+ {
+  $('publishBtn').disabled=true;
+  if(editingPollExists){
+   const {error:pollUpdateError}=await db.rpc('update_confess_poll',{p_post_id:editingPostId,p_options:options});
+   if(pollUpdateError){$('publishBtn').disabled=false;console.error(pollUpdateError);toast('Sondage non modifié : '+pollUpdateError.message);return}
+  }else if(options.length){
+   const {error:pollCreateError}=await db.rpc('create_confess_poll',{p_post_id:editingPostId,p_options:options.map(option=>option.label)});
+   if(pollCreateError){$('publishBtn').disabled=false;console.error(pollCreateError);toast('Sondage non créé : '+pollCreateError.message);return}
+  }
+  const category=categories.find(item=>item.slug===$('postCategory').value);
+  const changes={body,is_anonymous:$('anonymous').checked,updated_at:new Date().toISOString()};
+  if(category)changes.category_id=category.id;
+  const {data,error}=await db.from('posts').update(changes).eq('id',editingPostId).eq('author_profile_id',session.user.id).select('id').maybeSingle();
+  $('publishBtn').disabled=false;
+  if(error){console.error(error);toast('Modification impossible : '+error.message);return}
+  if(!data){toast('Publication introuvable ou tu ne peux pas la modifier.');return}
+  clearTimeout(draftTimer);
+  const key=draftKey();if(key){try{localStorage.removeItem(key)}catch(error){console.warn(error)}}
+  await deleteCloudDraft();
+  location.replace('index.html?post='+encodeURIComponent(editingPostId)+'&updated=1');
+  return;
+ }
+
+  return;
+}
+$('sendComment').onclick=async()=>{if(!session)return toast('Connecte-toi pour répondre.');const body=$('commentBody').value.trim();if(!body)return toast('Écris une réponse.');const {error}=await db.rpc('create_confess_comment',{p_post_id:activePost,p_body:body,p_is_anonymous:$('commentAnonymous').checked,p_parent_comment_id:activeReply});if(error){toast('Réponse impossible : '+error.message);return}$('commentBody').value='';$('commentAnonymous').checked=false;activeReply=null;$('replyingBar').classList.remove('show');$('commentBody').placeholder='Écris une réponse…';openComments(activePost);loadFeed()};
+$('cancelReply').onclick=()=>{activeReply=null;$('replyingBar').classList.remove('show');$('commentBody').placeholder='Écris une réponse…'}
+document.querySelectorAll('[data-comment-sort]').forEach(b=>b.onclick=()=>{activeCommentSort=b.dataset.commentSort;updateCommentSortUI();openComments(activePost)});
+$('closeComments').onclick=()=>$('commentsOverlay').classList.remove('show');
+$('commentsOverlay').addEventListener('click',e=>{if(e.target===$('commentsOverlay'))$('commentsOverlay').classList.remove('show')});
+$('authBtn').onclick=()=>location.href=session?'profile.html':'auth.html';
+$('notificationsBtn').onclick=()=>location.href='notifications.html';
+$('messagesBtn').onclick=()=>location.href='messages.html';
+$('messagesNav').onclick=()=>$('messagesBtn').click();
+$('mobileMessages').onclick=()=>$('messagesBtn').click();
+$('mobileNotifications').onclick=()=>$('notificationsBtn').click();
+$('sortSelect').onchange=()=>loadFeed();
+$('feedSearchBtn').onclick=()=>{currentSearch=$('feedSearch').value.trim().slice(0,100);updateCategoryUI();loadFeed()};
+$('feedSearch').addEventListener('keydown',event=>{if(event.key==='Enter')$('feedSearchBtn').click()});
+document.querySelectorAll('[data-visibility]').forEach(b=>b.onclick=()=>{currentVisibility=b.dataset.visibility;updateCategoryUI();loadFeed()});
+$('homeNav').onclick=()=>location.href='index.html';
+$('savedNav').onclick=()=>{savedOnly=true;currentFeed='all';currentCategory=null;updateCategoryUI();loadFeed()};
+document.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{
+ if(b.dataset.feed==='following'&&!session){toast('Connecte-toi pour voir tes abonnements.');location.href='auth.html';return}
+ currentFeed=b.dataset.feed;savedOnly=false;updateCategoryUI();loadFeed();
+});
+$('profileNav').onclick=()=>location.href=session?'profile.html':'auth.html';
+$('publishNav').onclick=()=>location.href=session?'publish.html?new=1':'auth.html';
+$('mobileHome').onclick=()=>location.href='index.html';
+$('mobileExplore').onclick=()=>location.href='explore.html';
+$('exploreNav').onclick=()=>$('mobileExplore').click();
+$('mobileWrite').onclick=()=>location.href=session?'publish.html?new=1':'auth.html';
+$('mobileProfile').onclick=()=>$('profileNav').click();
+db.auth.onAuthStateChange((event,nextSession)=>{
+ // Le callback Auth reste synchrone : les appels Supabase sont différés
+ // pour éviter de bloquer le verrou interne de gestion de session.
+ if(event==='SIGNED_OUT'){session=null;profile=null;draftLoadedForUser=null;draftCloudLoaded=false;draftUserEdited=false;setUser();startNotificationRealtime();loadNotificationCount();loadFeed();return}
+ if(nextSession){session=nextSession;setUser()}
+ setTimeout(()=>{loadSession().then(()=>loadFeed()).catch(error=>{console.error('Erreur de session STASH:',error);toast("Impossible de vérifier la connexion.")})},0);
+});
+(async()=>{await loadSession();await loadCategories();await loadEditPost()})();
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('STASH SW:',e)));}</script>
+
+
+
+
+<script id="stash-keyboard-nav">
+(()=>{
+ const nav=document.querySelector('.confess-global-nav');
+ if(!nav||nav.dataset.keyboardAware==='1')return;
+ nav.dataset.keyboardAware='1';
+ const vv=window.visualViewport;
+ const update=()=>{
+  const gap=vv?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):0;
+  nav.style.setProperty('bottom',gap+'px','important');
+ };
+ update();
+ if(vv){vv.addEventListener('resize',update);vv.addEventListener('scroll',update)}
+ window.addEventListener('resize',update);
+ document.addEventListener('focusin',event=>{
+  if(event.target.matches('input,textarea,select,[contenteditable="true"],[contenteditable=""]'))requestAnimationFrame(update);
+ });
+ document.addEventListener('focusout',()=>setTimeout(update,180));
+})();
+</script>
+
+<script id="stash-nav-current-page">
+(()=>{const nav=document.querySelector('.confess-global-nav');if(!nav)return;
+const file=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+const map={'index.html':'home','messages.html':'messages','publish.html':'publish','edit.html':'publish','notifications.html':'notifications','profile.html':'profile','settings.html':'profile','member.html':'profile','admin.html':'profile','moderation.html':'profile','appeals.html':'profile','sanctions.html':'profile'};
+const current=map[file]||'home';
+nav.querySelectorAll('a[data-nav]').forEach(a=>{const selected=a.dataset.nav===current;a.classList.toggle('stash-nav-current',selected);a.classList.toggle('stash-bubble-active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+})();
+</script>
+<script id="stash-nav-message-counter">(()=>{const badge=document.getElementById('stashNavMessageCount');if(!badge||!window.supabase)return;const client=window.supabase.createClient('https://hhntssweslmmqskhoaje.supabase.co','sb_publishable_QTzVtS2OeSMsL6lHZZ1WLA_BnGPLpy3');let activeUser=null,channel=null,busy=false;async function refresh(){if(busy)return;busy=true;try{const {data:{session}}=await client.auth.getSession();const uid=session?.user?.id||null;if(!uid){badge.hidden=true;if(channel){client.removeChannel(channel);channel=null}activeUser=null;return}if(activeUser!==uid){if(channel)client.removeChannel(channel);activeUser=uid;channel=client.channel('stash-nav-messages-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'messages'},refresh).on('postgres_changes',{event:'*',schema:'public',table:'message_reads',filter:'user_id=eq.'+uid},refresh).on('postgres_changes',{event:'*',schema:'public',table:'conversation_user_settings',filter:'user_id=eq.'+uid},refresh).on('postgres_changes',{event:'*',schema:'public',table:'conversation_members',filter:'user_id=eq.'+uid},refresh).subscribe()}const {data:members,error:mErr}=await client.from('conversation_members').select('conversation_id').eq('user_id',uid);if(mErr)throw mErr;const ids=[...new Set((members||[]).map(x=>x.conversation_id))];if(!ids.length){badge.hidden=true;return}const [{data:allMembers,error:aErr},{data:msgs,error:m2Err},{data:settings,error:sErr}]=await Promise.all([client.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids),client.from('messages').select('id,conversation_id,sender_id,read_at').in('conversation_id',ids).order('created_at',{ascending:false}).limit(300),client.from('conversation_user_settings').select('conversation_id,manual_unread,is_hidden').eq('user_id',uid).in('conversation_id',ids)]);if(aErr||m2Err||sErr)throw aErr||m2Err||sErr;const groupIds=new Set();for(const id of ids){if((allMembers||[]).filter(x=>x.conversation_id===id&&x.user_id!==uid).length>1)groupIds.add(id)}const incoming=(msgs||[]).filter(m=>m.sender_id!==uid),incomingIds=incoming.filter(m=>groupIds.has(m.conversation_id)).map(m=>m.id);let readSet=new Set();if(incomingIds.length){const {data:reads,error:rErr}=await client.from('message_reads').select('message_id').eq('user_id',uid).in('message_id',incomingIds);if(rErr)throw rErr;(reads||[]).forEach(r=>readSet.add(r.message_id))}const settingMap={};(settings||[]).forEach(s=>settingMap[s.conversation_id]=s);const hidden=new Set((settings||[]).filter(s=>s.is_hidden).map(s=>s.conversation_id));const counts={};for(const m of incoming){if(hidden.has(m.conversation_id))continue;const unread=groupIds.has(m.conversation_id)?!readSet.has(m.id):!m.read_at;if(unread)counts[m.conversation_id]=(counts[m.conversation_id]||0)+1}let total=Object.values(counts).reduce((a,b)=>a+b,0);for(const id of ids){const setting=settingMap[id];if(setting?.manual_unread&&!hidden.has(id)&&!counts[id])total++}badge.textContent=total>99?'99+':String(total);badge.hidden=total===0}catch(e){console.warn('STASH message badge:',e.message);badge.hidden=true}finally{busy=false}}client.auth.onAuthStateChange(()=>setTimeout(refresh,0));window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});refresh()})();</script>
+<script id="stash-realtime-online-presence">
+(()=>{if(!window.supabase?.createClient||window.__stashPresenceStarted)return;window.__stashPresenceStarted=true;const client=window.supabase.createClient('https://hhntssweslmmqskhoaje.supabase.co','sb_publishable_QTzVtS2OeSMsL6lHZZ1WLA_BnGPLpy3');let channel=null,userId=null,tracked=false;const render=()=>{const online=new Set();if(channel)Object.values(channel.presenceState()||{}).flat().forEach(p=>{if(p?.userId)online.add(String(p.userId))});document.querySelectorAll('[data-stash-online]').forEach(el=>el.classList.toggle('stash-is-online',online.has(el.dataset.stashOnline)))};async function track(){if(!channel||!userId||tracked||document.visibilityState==='hidden')return;try{await channel.track({userId,onlineAt:new Date().toISOString()});tracked=true}catch(e){console.warn('STASH presence track:',e.message)}}async function connect(id){if(id===userId&&channel){track();return}if(channel){try{await client.removeChannel(channel)}catch(e){}channel=null}userId=id;tracked=false;if(!id){render();return}channel=client.channel('stash-global-online').on('presence',{event:'sync'},render).on('presence',{event:'join'},render).on('presence',{event:'leave'},render).subscribe(status=>{if(status==='SUBSCRIBED')track()})}client.auth.getSession().then(({data})=>connect(data.session?.user?.id||null));client.auth.onAuthStateChange((event,session)=>setTimeout(()=>connect(session?.user?.id||null),0));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(channel&&tracked){channel.untrack();tracked=false}}else track()});window.addEventListener('focus',track);window.addEventListener('beforeunload',()=>{if(channel)client.removeChannel(channel)})})();
+</script>
+
+<script id="stash-crane-lower-cancel">
+(()=>{const crane=document.querySelector('.publish-crane-button');const cancel=document.getElementById('cancelPublish');if(!crane||!cancel||crane.dataset.loweringBound==='1')return;crane.dataset.loweringBound='1';let cycle=0;crane.addEventListener('click',()=>{if(document.body.classList.contains('stash-crane-lowered')||document.body.classList.contains('stash-crane-returning'))return;const current=++cycle;document.body.classList.remove('stash-crane-returning');document.body.classList.add('stash-crane-lowered');crane.setAttribute('aria-label','Grue activée');crane.setAttribute('aria-pressed','true');setTimeout(()=>{if(current!==cycle||!document.body.classList.contains('stash-crane-lowered'))return;document.body.classList.add('stash-crane-returning');document.body.classList.remove('stash-crane-lowered');setTimeout(()=>{if(current!==cycle)return;document.body.classList.remove('stash-crane-returning');crane.setAttribute('aria-label','Outil grue');crane.setAttribute('aria-pressed','false')},3200)},7200)});crane.setAttribute('aria-pressed','false')})();
+</script>
+<style id="stash-threads-bottom-navigation">
+/* Navigation STASH inspirée de Threads : icônes seules, barre fine et pleine largeur */
+html body nav.bottomnav.confess-global-nav.stash-threads-nav{
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+ transform:none!important;width:100%!important;max-width:none!important;margin:0 auto!important;
+ height:calc(58px + env(safe-area-inset-bottom))!important;min-height:0!important;
+ display:flex!important;align-items:center!important;justify-content:space-around!important;
+ gap:0!important;padding:4px 12px calc(4px + env(safe-area-inset-bottom))!important;
+ box-sizing:border-box!important;border:0!important;border-top:1px solid rgba(255,255,255,.13)!important;
+ border-radius:0!important;background:rgba(5,5,6,.94)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important;
+ box-shadow:0 -4px 18px rgba(0,0,0,.18)!important;isolation:isolate!important;
+}
+html body nav.bottomnav.confess-global-nav.stash-threads-nav::after{display:none!important;content:none!important}
+html body nav.bottomnav.confess-global-nav.stash-threads-nav>a{
+ position:relative!important;flex:1 1 20%!important;min-width:0!important;height:48px!important;min-height:48px!important;
+ margin:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:0!important;border:0!important;border-radius:12px!important;background:transparent!important;
+ color:#aaa!important;text-decoration:none!important;font-size:0!important;box-shadow:none!important;
+}
+html body nav.bottomnav.confess-global-nav.stash-threads-nav>a svg{
+ display:block!important;width:25px!important;height:25px!important;fill:none!important;stroke:currentColor!important;
+ stroke-width:1.75!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+html body nav.confess-global-nav.stash-threads-nav>a[aria-current="page"],
+html body nav.confess-global-nav.stash-threads-nav>a.stash-nav-current{color:#fff!important;background:transparent!important}
+html body nav.confess-global-nav.stash-threads-nav>a.nav-publish-center{
+ flex:1 1 20%!important;width:auto!important;min-width:0!important;height:48px!important;min-height:48px!important;
+ margin:0!important;padding:0!important;border-radius:12px!important;background:transparent!important;
+ color:#fff!important;box-shadow:none!important;
+}
+html body nav.confess-global-nav.stash-threads-nav>a.nav-publish-center svg{width:27px!important;height:27px!important;stroke-width:1.8!important}
+html body nav.confess-global-nav.stash-threads-nav .stash-nav-notif-count{
+ position:absolute!important;top:3px!important;left:calc(50% + 7px)!important;z-index:5!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;min-width:16px!important;height:16px!important;
+ padding:0 4px!important;border-radius:99px!important;background:#fff!important;color:#050506!important;
+ font:800 9px/16px Arial,sans-serif!important;
+}
+html body nav.confess-global-nav.stash-threads-nav .stash-nav-notif-count[hidden]{display:none!important}
+html body nav.confess-global-nav.stash-threads-nav .stash-nav-message-count{display:none!important}
+html body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+@media(max-width:420px){
+ html body nav.bottomnav.confess-global-nav.stash-threads-nav{padding-left:8px!important;padding-right:8px!important}
+ html body nav.confess-global-nav.stash-threads-nav>a svg{width:24px!important;height:24px!important}
+}
+</style>
+
+<style id="stash-no-long-press-global">
+/* STASH : désactive la sélection accidentelle au toucher prolongé sur toutes les pages. */
+html,body,body *{
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ -webkit-touch-callout:none!important;
+}
+/* Les zones de saisie et éditeurs restent sélectionnables et modifiables. */
+input,textarea,select,[contenteditable="true"],[contenteditable=""],[role="textbox"]{
+ -webkit-user-select:text!important;
+ user-select:text!important;
+ -webkit-touch-callout:default!important;
+}
+</style>
+<style id="stash-edit-page-only">
+.layout{display:block!important;width:min(680px,100%)!important;padding:18px 12px!important}
+.leftside,.rightside,.welcome,.feed-head,#feedTabs,#visibilityFilters,#feed,#feedSearch,#feedSearchBtn,#clearDraft,.publish-crane-button,.audience-control{display:none!important}
+.center{width:100%!important;min-width:0!important}
+#composer{display:block!important;margin-top:12px}
+#composer~*{display:none!important}
+</style>
+</body></html>
