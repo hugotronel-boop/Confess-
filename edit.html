@@ -811,6 +811,19 @@ let session=null,profile=null,categories=[],currentCategory=null,currentSearch='
 const editParams=new URLSearchParams(location.search);
 const editingPostId=editParams.get('id');
 if(!editingPostId){location.replace('index.html');return;}
+// Préremplit la zone dès l'ouverture de la page, avant même les requêtes de session ou de catégories.
+let selectedPostCache=null;
+try{
+ const raw=sessionStorage.getItem('stash_edit_post_'+editingPostId)||localStorage.getItem('stash_edit_post_'+editingPostId);
+ if(raw){
+  const parsed=JSON.parse(raw);
+  if(parsed&&parsed.id===editingPostId&&typeof parsed.body==='string'){
+   selectedPostCache=parsed;
+   const bodyField=document.getElementById('postBody');
+   if(bodyField)bodyField.value=parsed.body;
+  }
+ }
+}catch(cacheError){console.warn('Préchargement du texte à modifier impossible:',cacheError)}
 const startFreshComposer=false;
 let editingPollExists=false;
 function draftKey(){return session?.user?.id?'confess_draft_'+session.user.id:null}
@@ -947,9 +960,9 @@ async function loadEditPost(){
  $('publishBtn').disabled=true;
  $('draftStatus').textContent='Récupération de ta publication…';
  if(!session){toast('Connecte-toi pour modifier cette publication.');location.href='auth.html';return}
- let clickedPost=null;
+ let clickedPost=selectedPostCache;
  try{
-  const raw=sessionStorage.getItem('stash_edit_post_'+editingPostId);
+  const raw=sessionStorage.getItem('stash_edit_post_'+editingPostId)||localStorage.getItem('stash_edit_post_'+editingPostId);
   if(raw){const parsed=JSON.parse(raw);if(parsed&&parsed.id===editingPostId&&typeof parsed.body==='string')clickedPost=parsed}
  }catch(cacheError){console.warn('Lecture du post sélectionné impossible:',cacheError)}
  // Affiche immédiatement le texte exact du post choisi dans le fil.
@@ -962,7 +975,7 @@ async function loadEditPost(){
  // La copie transmise par le fil sert de secours si la lecture distante échoue.
  const post=dbPost&&typeof dbPost.body==='string'?dbPost:clickedPost;
  if(!post){console.error('Chargement publication à modifier:',error);toast('Impossible de récupérer le texte de cette publication.');location.href='index.html';return}
- try{sessionStorage.removeItem('stash_edit_post_'+editingPostId)}catch(cacheError){console.warn('Nettoyage du cache de modification impossible:',cacheError)}
+ try{sessionStorage.removeItem('stash_edit_post_'+editingPostId);localStorage.removeItem('stash_edit_post_'+editingPostId)}catch(cacheError){console.warn('Nettoyage du cache de modification impossible:',cacheError)}
  if(post.author_profile_id!==session.user.id){toast('Tu ne peux modifier que tes propres publications.');location.href='index.html';return}
  $('postBody').value=post.body;
  $('anonymous').checked=!!post.is_anonymous;
