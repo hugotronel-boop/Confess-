@@ -1226,7 +1226,12 @@ db.auth.onAuthStateChange((event,nextSession)=>{
  if(nextSession){session=nextSession;setUser()}
  setTimeout(()=>{loadSession().then(()=>loadFeed()).catch(error=>{console.error('Erreur de session STASH:',error);toast("Impossible de vérifier la connexion.")})},0);
 });
-(async()=>{await loadSession();await loadCategories();await loadEditPost()})();
+(async()=>{
+ try{await loadSession()}catch(error){console.error('Initialisation de la session sur la page de modification:',error);toast('Impossible de vérifier ta connexion.')}
+ try{await loadCategories()}catch(error){console.error('Chargement des catégories sur la page de modification:',error);toast('Les catégories ne se chargent pas, mais tu peux quand même modifier le texte.')}
+ // Le chargement de la publication doit toujours être tenté, même si les catégories échouent.
+ try{await loadEditPost()}catch(error){console.error('Chargement de la publication à modifier:',error);toast('Le texte de la publication n’a pas pu être chargé. Réessaie.')}
+})();
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('STASH SW:',e)));}</script>
