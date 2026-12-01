@@ -655,6 +655,74 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 .confess-global-nav a[data-nav="messages"] .stash-nav-message-count{position:absolute!important;top:0!important;left:calc(50% + 9px)!important;z-index:6!important;display:flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;font-family:Arial,Helvetica,sans-serif!important;font-size:10px!important;font-weight:900!important;line-height:16px!important;opacity:1!important;visibility:inherit!important;white-space:nowrap!important}
 .confess-global-nav a[data-nav="messages"] .stash-nav-message-count[hidden]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 </style>
+<style id="stash-moderation-redesign">
+/* Centre de modération — mise en page dédiée */
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+main{width:min(980px,100%);margin:0 auto;padding:28px 22px 40px}
+main>.hero{position:relative;overflow:hidden;margin:4px 0 22px;padding:27px 28px!important;border:1px solid rgba(255,108,171,.2)!important;border-radius:25px!important;background:radial-gradient(circle at 88% 12%,rgba(255,173,114,.18),transparent 34%),linear-gradient(125deg,rgba(255,108,171,.15),rgba(255,255,255,.035) 62%)!important;box-shadow:0 20px 60px #0005!important}
+main>.hero:before{content:"ESPACE ÉQUIPE  /  STASH";display:block;margin-bottom:12px;color:#ff9fc7;font-size:10px;font-weight:800;letter-spacing:2px}
+main>.hero:after{content:"🛡️";position:absolute;right:28px;top:50%;transform:translateY(-50%);font-size:clamp(44px,8vw,76px);opacity:.2;filter:drop-shadow(0 0 22px rgba(255,108,171,.4))}
+main>.hero h1{position:relative;z-index:1;margin:0 0 8px;font-size:clamp(23px,4vw,32px);font-weight:800;letter-spacing:-.8px}
+main>.hero p{position:relative;z-index:1;max-width:620px;margin:0;color:#c5c1ca;font-size:13px;line-height:1.7}
+#workspace{display:block}
+#workspace.hidden,.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 20px}
+.stat{position:relative;min-height:105px;padding:18px 19px!important;border:1px solid rgba(255,255,255,.12);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));box-shadow:inset 0 1px 0 #ffffff0b}
+.stat:before{content:"";position:absolute;left:0;top:19px;bottom:19px;width:3px;border-radius:5px;background:linear-gradient(#ff6cab,#ffad72)}
+.stat b{display:block;margin:0 0 7px;font-size:29px;line-height:1;font-weight:800;letter-spacing:-1px}
+.stat span{color:#aaa6b0;font-size:11px;font-weight:600;letter-spacing:.2px}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 16px;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(255,255,255,.035)}
+.toolbar .back{min-height:40px;padding:9px 13px!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:12px!important;font-size:11px!important;font-weight:650!important;white-space:nowrap}
+#filter{min-width:145px;min-height:40px;margin-left:auto;padding:8px 12px;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px;background:#151419!important;color:#fff!important;font-size:12px!important}
+#refresh{border-color:rgba(255,108,171,.3)!important;color:#ffb1d1!important}
+#queue{display:grid;gap:13px}
+#queue>.empty{padding:42px 18px!important;border:1px dashed rgba(255,255,255,.16)!important;border-radius:19px!important;background:rgba(255,255,255,.025)!important;line-height:1.6}
+#queue>.empty.error{color:#ff9eaa!important}
+.report{min-width:0;padding:19px 20px 17px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 12px 35px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.045);transition:border-color .2s,transform .2s}
+.report:hover{border-color:rgba(255,108,171,.3);transform:translateY(-1px)}
+.report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,.09)}
+.reason{color:#fff;font-size:14px;font-weight:750;line-height:1.45}
+.report-head .meta{margin-top:5px;color:#92909a;font-size:10px;line-height:1.5}
+.report-head .pill{flex:0 0 auto;padding:7px 10px;border:1px solid rgba(255,108,171,.22)!important;border-radius:999px;background:rgba(255,108,171,.1)!important;color:#ffc1dc!important;font-size:10px;font-weight:700}
+.report .content{margin:14px 0 10px;padding:13px 14px;border:1px solid rgba(255,255,255,.07);border-radius:13px;background:rgba(0,0,0,.22);color:#e9e6ec;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.report .detail{margin:0 0 12px;padding:11px 13px;border-left:2px solid #ffad72;border-radius:0 10px 10px 0;background:rgba(255,173,114,.07);color:#c9c2c0;font-size:11px;line-height:1.6}
+.report .detail b{color:#ffd0ad}
+.report .note{display:block;width:100%;min-height:70px;resize:vertical;margin:12px 0;padding:12px 13px;border:1px solid rgba(255,255,255,.12)!important;border-radius:12px;background:rgba(0,0,0,.28)!important;color:#fff!important;font-size:12px!important;line-height:1.5;outline:none}
+.report .note::placeholder{color:#77747e}
+.report .note:focus{border-color:rgba(255,108,171,.55)!important;box-shadow:0 0 0 3px rgba(255,108,171,.08)}
+.report .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:3px}
+.report .actions button{min-height:36px;padding:8px 12px;border:1px solid rgba(255,255,255,.13)!important;border-radius:11px;background:rgba(255,255,255,.055)!important;color:#e9e6ec!important;font-size:10px!important;font-weight:700!important;transition:transform .15s,background .15s}
+.report .actions button:hover{transform:translateY(-1px);background:rgba(255,255,255,.11)!important}
+.report .actions button[data-action="review"]{border-color:rgba(255,173,114,.28)!important;color:#ffd0ad!important}
+.report .actions button[data-action="dismiss"]{color:#c8c4ce!important}
+.report .actions button.danger{border-color:rgba(255,105,125,.22)!important;background:rgba(255,105,125,.08)!important;color:#ff9eaa!important}
+.report .actions button.good{border-color:rgba(107,220,165,.25)!important;background:rgba(107,220,165,.08)!important;color:#9be9bd!important}
+.report .actions button:disabled{opacity:.5;cursor:wait}
+#denied{max-width:650px;margin:28px auto;padding:24px!important;border:1px solid rgba(255,105,125,.2)!important;border-radius:18px!important;background:rgba(255,105,125,.07)!important;color:#ffb2ba!important;line-height:1.6}
+.toast{z-index:2147483001!important}
+@media(max-width:680px){
+ main{padding:18px 13px 30px}
+ main>.hero{padding:21px 19px!important;margin-bottom:15px}
+ main>.hero:after{right:13px;opacity:.13}
+ main>.hero p{max-width:88%;font-size:12px}
+ .stats{gap:8px;margin-bottom:14px}
+ .stat{min-height:88px;padding:15px 11px!important;border-radius:15px}
+ .stat b{font-size:24px}
+ .stat span{font-size:9px;line-height:1.35;display:block}
+ .toolbar{gap:7px;padding:9px;border-radius:15px}
+ .toolbar .back{flex:1 1 calc(50% - 7px);justify-content:center;padding:9px 7px!important;font-size:10px!important}
+ #filter{order:3;flex:1 1 100%;width:100%;margin-left:0}
+ #refresh{order:4}
+ .report{padding:15px 13px;border-radius:17px}
+ .report-head{gap:8px}
+ .reason{font-size:13px}
+ .report-head .meta{font-size:9px}
+ .report-head .pill{font-size:9px;padding:6px 8px}
+ .report .actions{gap:6px}
+ .report .actions button{flex:1 1 calc(50% - 6px);padding:8px 7px;font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){.report,.report .actions button{transition:none!important}}
+</style>
 </head><body>
 <header class="top"><div class="brand"><img class="stash-brand-image" src="./assets/stash-logo.png" alt="STASH"><strong>STASH</strong></div><button class="back" onclick="location.href='settings.html'">← Retour</button><button class="confess-bell" id="confessBell" aria-label="Notifications">🔔<span class="confess-bell-count" id="confessBellCount" hidden>0</span></button></header>
 <main><section class="hero"><h1>Centre de modération 🛡️</h1><p>Examine les signalements, protège la communauté et garde une trace des décisions prises. Chaque action est vérifiée par la base de données.</p></section>
