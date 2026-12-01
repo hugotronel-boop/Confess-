@@ -1584,7 +1584,37 @@ async function toggleCommentLike(id){
  await openComments(activePost);
 }
 async function reportTarget(targetColumn,id){if(!session){toast('Connecte-toi pour signaler ce contenu.');return false}const choices=['spam','harassment','hate','violence','sexual','self_harm','privacy','other'];const pick=prompt('Motif du signalement :\n1. Spam ou publicité\n2. Harcèlement\n3. Discours haineux\n4. Violence ou menace\n5. Contenu sexuel\n6. Automutilation\n7. Atteinte à la vie privée\n8. Autre');if(!pick)return false;const index=Number(pick)-1;if(!Number.isInteger(index)||index<0||index>=choices.length){toast('Choisis un motif entre 1 et 8.');return false}const details=prompt('Précisions (facultatif) :')||'';const payload={reporter_id:session.user.id,[targetColumn]:id,reason:choices[index],details:details.slice(0,2000)};const {error}=await db.from('reports').insert(payload);if(error){toast("Le signalement n'a pas pu être envoyé.");console.error(error);return false}toast('Merci. Ton signalement a été transmis à la modération.');return true}
-function explodeReportedPost(id){const post=document.querySelector('.post[data-post="'+CSS.escape(id)+'"]');if(!post)return;post.classList.add('stash-post-exploding');const debris=document.createElement('div');debris.className='stash-post-debris';debris.setAttribute('aria-hidden','true');for(let i=0;i<18;i++){const bit=document.createElement('i');bit.style.setProperty('--x',(Math.random()*240-120)+'px');bit.style.setProperty('--y',(Math.random()*-150-25)+'px');bit.style.setProperty('--r',(Math.random()*720-360)+'deg');bit.style.setProperty('--delay',(Math.random()*160)+'ms');bit.style.setProperty('--w',(7+Math.random()*15)+'px');bit.style.setProperty('--h',(8+Math.random()*20)+'px');debris.appendChild(bit)}post.appendChild(debris);setTimeout(()=>{post.remove();const hidden=JSON.parse(localStorage.getItem('stash_hidden_reported_posts')||'[]');if(!hidden.includes(id)){hidden.push(id);localStorage.setItem('stash_hidden_reported_posts',JSON.stringify(hidden))}},1050)}
+function explodeReportedPost(id){
+ const post=document.querySelector('.post[data-post="'+CSS.escape(id)+'"]');if(!post)return;
+ const rect=post.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+ post.classList.add('stash-post-exploding');
+ const scene=document.createElement('div');scene.className='stash-boom-scene';scene.setAttribute('aria-hidden','true');
+ const flash=document.createElement('i');flash.className='stash-boom-flash';scene.appendChild(flash);
+ const burst=document.createElement('i');burst.className='stash-boom-core';burst.style.left=cx+'px';burst.style.top=cy+'px';scene.appendChild(burst);
+ [0,1,2].forEach((n)=>{const ring=document.createElement('i');ring.className='stash-boom-ring ring-'+n;ring.style.left=cx+'px';ring.style.top=cy+'px';scene.appendChild(ring)});
+ for(let i=0;i<14;i++){const smoke=document.createElement('i');smoke.className='stash-boom-smoke';const a=Math.PI*2*i/14+Math.random()*.35,d=35+Math.random()*100;smoke.style.left=cx+'px';smoke.style.top=cy+'px';smoke.style.setProperty('--tx',Math.cos(a)*d+'px');smoke.style.setProperty('--ty',Math.sin(a)*d+'px');smoke.style.setProperty('--size',(28+Math.random()*65)+'px');smoke.style.setProperty('--delay',(Math.random()*100)+'ms');scene.appendChild(smoke)}
+ for(let i=0;i<76;i++){
+  const shard=document.createElement('i'),a=Math.PI*2*i/76+Math.random()*.22,speed=130+Math.random()*Math.min(470,Math.max(220,window.innerWidth*.72)),dx=Math.cos(a)*speed,dy=Math.sin(a)*speed;
+  shard.className='stash-boom-shard '+(i%4===0?'big':i%3===0?'thin':'');
+  shard.style.left=cx+'px';shard.style.top=cy+'px';
+  shard.style.setProperty('--mx',dx*.48+'px');shard.style.setProperty('--my',(dy*.48-35-Math.random()*55)+'px');
+  shard.style.setProperty('--tx',dx+'px');shard.style.setProperty('--ty',(dy+100+Math.random()*150)+'px');
+  shard.style.setProperty('--rot',(Math.random()*1440-720)+'deg');
+  shard.style.setProperty('--delay',(Math.random()*115)+'ms');
+  shard.style.setProperty('--w',(5+Math.random()*17)+'px');shard.style.setProperty('--h',(8+Math.random()*26)+'px');
+  shard.style.setProperty('--hue',Math.random()>.55?'#ff477e':Math.random()>.5?'#ffb347':'#f4f1ff');
+  scene.appendChild(shard);
+ }
+ for(let i=0;i<34;i++){
+  const spark=document.createElement('i'),a=Math.PI*2*i/34+Math.random()*.3,d=90+Math.random()*250;
+  spark.className='stash-boom-spark';spark.style.left=cx+'px';spark.style.top=cy+'px';
+  spark.style.setProperty('--tx',Math.cos(a)*d+'px');spark.style.setProperty('--ty',Math.sin(a)*d+'px');
+  spark.style.setProperty('--rot',(a*180/Math.PI+90)+'deg');spark.style.setProperty('--delay',(Math.random()*90)+'ms');
+  scene.appendChild(spark);
+ }
+ document.body.appendChild(scene);
+ setTimeout(()=>{post.remove();scene.remove();const hidden=JSON.parse(localStorage.getItem('stash_hidden_reported_posts')||'[]');if(!hidden.includes(id)){hidden.push(id);localStorage.setItem('stash_hidden_reported_posts',JSON.stringify(hidden))}},1550);
+}
 async function reportPost(id){const ok=await reportTarget('post_id',id);if(!ok)return;const post=document.querySelector('.post[data-post="'+CSS.escape(id)+'"]');if(post){const mark=document.createElement('span');mark.className='stash-report-bomb-mark';mark.setAttribute('aria-hidden','true');mark.innerHTML='<svg viewBox="0 0 24 24"><path d="M14.8 7.2 17 5l2 2-2.2 2.2"/><path d="m18.7 3.3 1-1M21 6h1.5M16.5 1.5V0"/><path d="M14.8 8.2a7.1 7.1 0 1 0 1 1l2-2-2-2-2 2Z"/><path d="M7.5 12.5c.6-1.6 1.7-2.5 3.3-2.8"/></svg>';post.appendChild(mark);setTimeout(()=>explodeReportedPost(id),420)}}
 async function deletePost(id){
  const post=postsCache.find(p=>p.id===id);
@@ -2151,11 +2181,25 @@ input,textarea,select,[contenteditable="true"],[contenteditable=""],[role="textb
 </style>
 
 <style id="stash-post-explosion">
-.post.stash-post-exploding{animation:stash-post-burst .62s cubic-bezier(.5,0,.8,.25) forwards!important;transform-origin:center;pointer-events:none!important}
-@keyframes stash-post-burst{0%{opacity:1;transform:scale(1) rotate(0);filter:brightness(1)}28%{opacity:1;transform:scale(1.035) rotate(-1deg);filter:brightness(1.8)}100%{opacity:0;transform:scale(.72) rotate(5deg);filter:blur(7px) brightness(2)}}
-.stash-post-debris{position:absolute;inset:0;z-index:180;overflow:visible;pointer-events:none}
-.stash-post-debris i{position:absolute;left:50%;top:48%;width:var(--w);height:var(--h);border-radius:2px;background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,125,160,.8) 45%,rgba(90,80,120,.75));box-shadow:0 2px 8px rgba(0,0,0,.25);clip-path:polygon(10% 0,100% 18%,78% 100%,0 72%);animation:stash-debris-fall 1s cubic-bezier(.12,.55,.3,1) var(--delay) forwards}
-@keyframes stash-debris-fall{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}45%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 230px)) rotate(var(--r)) scale(.35)}}
-@media(prefers-reduced-motion:reduce){.post.stash-post-exploding,.stash-post-debris i{animation-duration:.01ms!important}}
+.post.stash-post-exploding{animation:stash-card-detonate 1.15s cubic-bezier(.15,.75,.2,1) forwards!important;transform-origin:center;pointer-events:none!important;z-index:2}
+@keyframes stash-card-detonate{0%,12%{opacity:1;transform:translate(0,0) scale(1) rotate(0);filter:brightness(1)}18%{transform:translate(-5px,2px) scale(1.015) rotate(-.6deg);filter:brightness(1.7)}24%{transform:translate(6px,-3px) scale(1.02) rotate(.7deg);filter:brightness(2.4)}30%{transform:translate(-4px,2px) scale(1.025) rotate(-.5deg);filter:brightness(2.8)}42%{opacity:1;transform:scale(1.055);filter:brightness(3)}100%{opacity:0;transform:scale(.82) rotate(2deg);filter:blur(12px) brightness(2.5)}}
+.stash-boom-scene{position:fixed;inset:0;z-index:99999;pointer-events:none;overflow:hidden;isolation:isolate}
+.stash-boom-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.92),rgba(255,221,160,.46) 16%,rgba(255,91,125,.18) 38%,transparent 68%);animation:stash-boom-flash .42s ease-out both}
+@keyframes stash-boom-flash{0%{opacity:0}12%{opacity:1}38%{opacity:.72}100%{opacity:0}}
+.stash-boom-core{position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 0 18px 12px #fff,0 0 55px 35px #ffbd5b,0 0 110px 65px rgba(255,70,115,.72);transform:translate(-50%,-50%);animation:stash-boom-core .65s cubic-bezier(.1,.8,.2,1) both}
+@keyframes stash-boom-core{0%{opacity:0;scale:.1}15%{opacity:1;scale:3.2}45%{opacity:.9;scale:5.5}100%{opacity:0;scale:9}}
+.stash-boom-ring{position:absolute;width:35px;height:35px;border:5px solid rgba(255,244,220,.95);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 22px rgba(255,119,80,.8);animation:stash-boom-ring .8s cubic-bezier(.08,.72,.2,1) both}
+.stash-boom-ring.ring-1{animation-delay:.07s;border-width:3px;border-color:rgba(255,123,91,.9)}
+.stash-boom-ring.ring-2{animation-delay:.14s;border-width:2px;border-color:rgba(255,255,255,.75)}
+@keyframes stash-boom-ring{0%{opacity:0;scale:.2}12%{opacity:1}100%{opacity:0;scale:19}}
+.stash-boom-shard{position:absolute;width:var(--w);height:var(--h);background:linear-gradient(145deg,#fff,var(--hue) 52%,#28202d);clip-path:polygon(18% 0,100% 22%,72% 100%,0 68%);box-shadow:0 0 9px rgba(255,255,255,.8);transform:translate(-50%,-50%) rotate(0) scale(1);animation:stash-boom-shard 1.25s cubic-bezier(.12,.55,.25,1) var(--delay) forwards}
+.stash-boom-shard.big{filter:drop-shadow(0 0 7px rgba(255,145,85,.95));clip-path:polygon(50% 0,100% 38%,66% 100%,0 72%,14% 20%)}
+.stash-boom-shard.thin{border-radius:2px;clip-path:polygon(35% 0,100% 0,65% 100%,0 100%)}
+@keyframes stash-boom-shard{0%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1.2)}48%{opacity:1;transform:translate(calc(-50% + var(--mx)),calc(-50% + var(--my))) rotate(calc(var(--rot)*.55)) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) rotate(var(--rot)) scale(.18)}}
+.stash-boom-spark{position:absolute;width:4px;height:30px;border-radius:50%;background:linear-gradient(to bottom,#fff,#fff0a8,transparent);filter:drop-shadow(0 0 6px #ffb84d);transform:translate(-50%,-50%) rotate(var(--rot));transform-origin:center;animation:stash-boom-spark .72s ease-out var(--delay) both}
+@keyframes stash-boom-spark{0%{opacity:0;scale:.2}15%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(var(--rot)) scale(.2)}}
+.stash-boom-smoke{position:absolute;width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(220,210,220,.75),rgba(92,75,93,.7) 55%,rgba(35,28,40,0) 76%);filter:blur(5px);transform:translate(-50%,-50%);animation:stash-boom-smoke .9s ease-out var(--delay) both}
+@keyframes stash-boom-smoke{0%{opacity:0;scale:.15}25%{opacity:.8}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(2.8)}}
+@media(prefers-reduced-motion:reduce){.post.stash-post-exploding,.stash-boom-scene *{animation-duration:.01ms!important}}
 </style>
 </body></html>
