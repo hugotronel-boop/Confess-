@@ -1600,12 +1600,20 @@ async function editPost(id){
  if(!session){toast('Connecte-toi pour modifier cette publication.');return}
  if(!id){toast('Publication introuvable.');return}
  try{
-  const {data:post,error}=await db.from('posts').select('id,body,is_anonymous,author_profile_id,category_id').eq('id',id).maybeSingle();
-  if(error)throw error;
+  // Le menu appartient à une publication déjà chargée dans le fil : on transmet directement son texte.
+  let post=postsCache.find(item=>item.id===id)||null;
+  if(!post||typeof post.body!=='string'){
+   const {data,error}=await db.from('posts').select('id,body,is_anonymous,author_profile_id,category_id').eq('id',id).maybeSingle();
+   if(error)throw error;
+   post=data;
+  }
   if(!post){toast('Cette publication est introuvable.');return}
   if(post.author_profile_id!==session.user.id){toast('Tu ne peux modifier que tes propres publications.');return}
   if(typeof post.body!=='string'){toast('Le texte de cette publication est indisponible.');return}
-  try{sessionStorage.setItem('stash_edit_post_'+id,JSON.stringify(post))}catch(cacheError){console.warn('Cache de modification indisponible:',cacheError)}
+  const payload=JSON.stringify({id:post.id,body:post.body,is_anonymous:!!post.is_anonymous,author_profile_id:post.author_profile_id,category_id:post.category_id});
+  // Double sauvegarde : sessionStorage et localStorage pour fiabiliser le passage entre les deux pages sur iOS.
+  try{sessionStorage.setItem('stash_edit_post_'+id,payload)}catch(cacheError){console.warn('Session cache modification indisponible:',cacheError)}
+  try{localStorage.setItem('stash_edit_post_'+id,payload)}catch(cacheError){console.warn('Local cache modification indisponible:',cacheError)}
   location.href='edit.html?id='+encodeURIComponent(post.id);
  }catch(error){
   console.error('Récupération de la publication à modifier:',error);
