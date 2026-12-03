@@ -696,7 +696,22 @@ html,body{background:#000!important;min-height:100%;overflow-x:hidden!important}
 .settings-frame{width:min(780px,100%);margin:0 auto;padding:clamp(16px,3vw,28px);border:1px solid rgba(255,255,255,.17);border-radius:28px;background:rgba(8,8,11,.70);box-shadow:0 24px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(22px) saturate(115%);-webkit-backdrop-filter:blur(22px) saturate(115%)}
 .settings-frame>.hero{margin-bottom:16px;border-radius:20px}.settings-frame>.card{margin-bottom:13px;border-radius:18px}.settings-frame>.card:last-child{margin-bottom:0}
 @media(max-width:620px){main{padding:18px 10px 100px!important}.settings-frame{width:100%;padding:12px;border-radius:23px;background:rgba(7,7,9,.76);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}.settings-frame>.hero{padding:17px!important}.settings-frame>.card{padding:15px!important}}
-</style></head><body><div id="settings-cube-glow" aria-hidden="true"></div><canvas id="scene" aria-label="Cube de verre 3D STASH en arrière-plan"></canvas><div id="loader" class="loader" aria-hidden="true">Préparation de STASH</div>
+</style>
+<style id="stash-settings-accordion-style">
+.settings-frame>.card.settings-accordion{padding:0!important;overflow:hidden;transition:border-color .22s ease,background .22s ease}
+.settings-accordion-trigger{width:100%;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 19px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;text-align:left!important;font:700 14px/1.4 Poppins,Inter,sans-serif!important;cursor:pointer}
+.settings-accordion-trigger:hover{background:rgba(255,255,255,.035)!important}
+.settings-accordion-trigger:focus-visible{outline:2px solid rgba(255,108,171,.8);outline-offset:-3px}
+.settings-accordion-chevron{flex:0 0 25px;width:25px;height:25px;border:1px solid rgba(255,255,255,.16);border-radius:50%;display:grid;place-items:center;color:#ff9fc7;font-size:15px;transition:transform .24s ease,background .24s ease}
+.settings-accordion.is-open .settings-accordion-chevron{transform:rotate(180deg);background:rgba(255,108,171,.12)}
+.settings-accordion-body{display:none;padding:0 19px 19px;animation:stashAccordionIn .2s ease both}
+.settings-accordion.is-open .settings-accordion-body{display:block}
+.settings-accordion.is-open .settings-accordion-trigger{border-bottom:1px solid rgba(255,255,255,.09)!important;margin-bottom:16px}
+.settings-accordion-body>.desc:first-child{margin-top:0}
+@keyframes stashAccordionIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px){.settings-accordion-trigger{min-height:58px;padding:15px 15px!important}.settings-accordion-body{padding:0 15px 16px}}
+</style>
+</head><body><div id="settings-cube-glow" aria-hidden="true"></div><canvas id="scene" aria-label="Cube de verre 3D STASH en arrière-plan"></canvas><div id="loader" class="loader" aria-hidden="true">Préparation de STASH</div>
 <header class="top"><div class="brand"><img class="stash-brand-image" src="./assets/stash-logo.png" alt="STASH"><strong>STASH</strong></div><span style="grid-column:2;grid-row:1;font-size:13px;font-weight:700;color:#eee">Paramètres</span><button class="back" onclick="location.href='profile.html'">Terminé</button><button class="confess-bell" id="confessBell" aria-label="Notifications">🔔<span class="confess-bell-count" id="confessBellCount" hidden>0</span></button></header>
 <main><div class="settings-frame"><section class="hero"><h1>Paramètres</h1><p>Personnalise ton expérience STASH, protège ton compte et garde le contrôle de tes données.</p></section>
 <section class="card" id="privacyAccountCard"><h2>🔒 Confidentialité du compte</h2><p class="desc">Choisis qui peut consulter tes publications.</p><div class="privacy-choice"><label><input type="radio" name="accountPrivacy" value="false"> <span><strong>Compte public</strong><small>Tout le monde peut voir tes publications et s’abonner directement.</small></span></label><label><input type="radio" name="accountPrivacy" value="true"> <span><strong>Compte privé</strong><small>Seuls les abonnés que tu acceptes peuvent voir tes publications.</small></span></label></div><button class="save" id="savePrivacySettings">Enregistrer la confidentialité</button><p class="hint" id="privacyStatus" aria-live="polite">Chargement…</p></section>
@@ -1200,5 +1215,33 @@ function animate(now){
 }
 requestAnimationFrame(animate);
 Promise.race([Promise.all([document.fonts.load('800 100px Poppins'),document.fonts.ready]),new Promise(resolve=>setTimeout(resolve,2500))]).then(()=>{layout();loaderEl.classList.add('done')});
+</script>
+
+<script id="stash-settings-accordion">
+(()=>{
+ const frame=document.querySelector('.settings-frame');
+ if(!frame||frame.dataset.accordionsReady==='1')return;
+ frame.dataset.accordionsReady='1';
+ frame.querySelectorAll(':scope > .card').forEach((card,index)=>{
+  const heading=card.querySelector(':scope > h2');
+  if(!heading)return;
+  card.classList.add('settings-accordion');
+  const trigger=document.createElement('button');
+  trigger.type='button';trigger.className='settings-accordion-trigger';
+  trigger.id='settingsAccordionTrigger'+index;
+  trigger.setAttribute('aria-expanded','false');
+  trigger.innerHTML='<span>'+heading.innerHTML+'</span><span class="settings-accordion-chevron" aria-hidden="true">⌄</span>';
+  const body=document.createElement('div');body.className='settings-accordion-body';
+  body.id='settingsAccordionPanel'+index;trigger.setAttribute('aria-controls',body.id);
+  const nodes=[...card.childNodes];
+  nodes.forEach(node=>{if(node!==heading)body.appendChild(node)});
+  heading.remove();card.insertBefore(body,card.firstChild);card.insertBefore(trigger,body);
+  trigger.addEventListener('click',()=>{
+   const opening=!card.classList.contains('is-open');
+   card.classList.toggle('is-open',opening);
+   trigger.setAttribute('aria-expanded',String(opening));
+  });
+ });
+})();
 </script>
 </body></html>
