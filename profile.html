@@ -902,9 +902,10 @@ html,body{background:#000!important;background-image:none!important}
 }
 </style>
 <style id="stash-profile-flames-black-divider">
-/* Bande noire devant les flammes, au niveau du titre Publications */
+/* Ligne du titre conservée, bande noire épaisse juste en dessous pour masquer les flammes */
 .profile-posts-heading{
-  border-bottom:0!important;
+  border-bottom:1px solid #242424!important;
+  margin-bottom:40px!important;
   position:relative!important;
   isolation:isolate;
 }
@@ -912,9 +913,9 @@ html,body{background:#000!important;background-image:none!important}
   content:"";
   position:absolute;
   left:calc(50% - 50vw);
-  bottom:0;
+  top:100%;
   width:100vw;
-  height:8px;
+  height:32px;
   background:#000;
   z-index:5;
   pointer-events:none;
