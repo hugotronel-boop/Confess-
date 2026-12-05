@@ -963,6 +963,41 @@ html,body{background:#000!important;background-image:none!important}
   box-shadow:none!important;
 }
 </style>
+<style id="stash-profile-controls-click-layer">
+/* Les commandes du profil restent au-dessus de l'animation décorative */
+.profile-card{
+  position:relative!important;
+  z-index:8!important;
+  pointer-events:auto!important;
+}
+.profile-card .cover-wrap,
+.profile-card .cover-change,
+.profile-card .profile-head,
+.profile-card .avatar-wrap,
+.profile-card #avatar,
+.profile-card #pickEmoji,
+.profile-card .profile-actions,
+.profile-card #editProfileBtn,
+.profile-card .profile-stats,
+.profile-card .profile-stats .stat,
+.profile-card .profile-stats .stat-action{
+  position:relative!important;
+  z-index:9!important;
+  pointer-events:auto!important;
+}
+.profile-card #avatar,
+.profile-card #pickEmoji,
+.profile-card #editProfileBtn,
+.profile-card .profile-stats .stat-action,
+.profile-card .cover-change{
+  cursor:pointer!important;
+}
+.profile-card .emoji-picker{
+  position:fixed!important;
+  z-index:99999!important;
+  pointer-events:auto!important;
+}
+</style>
 <script id="stash-profile-flames-animation">
   function startHearts(box,canvas){
     var ctx=canvas.getContext('2d');if(!ctx)return;
