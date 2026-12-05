@@ -1381,4 +1381,17 @@ nav.addEventListener('click',e=>{const a=e.target.closest('a[data-nav]');if(!a)r
 window.addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>move(active(),false))});
 })();
 </script>
+
+<style id="stash-nav-pill-gray">
+/* Indicateur de navigation : gris uni, sans effet verre */
+nav.confess-global-nav .stash-nav-slide-pill{
+  background:#555!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:999px!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+</style>
 </body></html>
