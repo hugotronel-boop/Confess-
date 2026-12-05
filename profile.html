@@ -1015,7 +1015,9 @@ html,body{background:#000!important;background-image:none!important}
   try{
     var prefClient=window.supabase.createClient('https://hhntssweslmmqskhoaje.supabase.co','sb_publishable_QTzVtS2OeSMsL6lHZZ1WLA_BnGPLpy3');
     var {data:{session}}=await prefClient.auth.getSession();
-    var chosenAnimation=session?.user?.user_metadata?.stash_profile_animation||'flames';
+    var profileId=session?.user?.id;
+    var chosenAnimation='flames';
+    if(profileId){var {data:animationProfile,error:animationError}=await prefClient.from('profiles').select('profile_animation').eq('id',profileId).maybeSingle();if(animationError)throw animationError;chosenAnimation=animationProfile?.profile_animation||'flames';}
     if(chosenAnimation==='none'){
       box.style.display='none';
       return;
