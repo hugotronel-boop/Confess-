@@ -721,10 +721,48 @@ header.top>span{grid-column:2!important;grid-row:1!important;font-size:16px!impo
 header.top>.back{grid-column:1!important;grid-row:1!important;justify-self:start!important;margin:0!important;padding:9px 0!important;font-size:13px!important;font-weight:600!important}
 @media(max-width:600px){header.top>span{font-size:16px!important}header.top>.back{font-size:13px!important}}
 </style>
+<style id="stash-animation-wheel-style">
+#profileAnimationCard{position:relative;overflow:hidden}
+.stash-animation-wheel{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;gap:7px;margin:17px 0 8px}
+.stash-wheel-window{overflow:hidden;min-width:0;border-radius:20px;touch-action:pan-y}
+.stash-wheel-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stash-wheel-track::-webkit-scrollbar{display:none}
+.stash-wheel-slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;text-align:center;padding:5px 2px 12px}
+.stash-wheel-preview{height:190px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:17px;background:radial-gradient(ellipse at 50% 100%,rgba(255,108,171,.13),transparent 65%),#08080a;box-shadow:inset 0 0 35px rgba(255,255,255,.035);margin-bottom:13px}
+.stash-wheel-preview canvas{width:100%;height:100%;display:block}
+.stash-wheel-overlay{position:absolute;left:11px;top:10px;font:700 9px/1 Poppins,sans-serif;letter-spacing:2px;color:rgba(255,255,255,.5);pointer-events:none}
+.stash-wheel-slide strong{display:block;font-size:15px;margin:0 0 5px}
+.stash-wheel-slide small{display:block;color:#a7a7ad;font-size:11px;line-height:1.45}
+.stash-wheel-arrow{width:32px;height:42px;border:1px solid rgba(255,255,255,.15)!important;border-radius:12px;background:rgba(255,255,255,.07)!important;color:#fff!important;font-size:26px;line-height:1;display:grid;place-items:center;padding:0}
+.stash-wheel-arrow:active{transform:scale(.94)}
+.stash-wheel-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#999;font-size:10px;margin:5px 2px 14px}
+#stashWheelDots{display:flex;align-items:center;justify-content:center;gap:6px}
+#stashWheelDots button{width:6px;height:6px;min-width:6px;padding:0;border:0!important;border-radius:50%;background:#555!important}
+#stashWheelDots button.active{width:19px;background:linear-gradient(90deg,#ff6cab,#ffad72)!important;border-radius:8px}
+.stash-wheel-none{display:grid;place-items:center;color:#aaa;font-size:18px;font-weight:800;letter-spacing:3px;line-height:1.5}
+@media(max-width:420px){.stash-wheel-preview{height:165px}.stash-animation-wheel{grid-template-columns:27px minmax(0,1fr) 27px;gap:5px}.stash-wheel-arrow{width:26px;height:38px}}
+@media(prefers-reduced-motion:reduce){.stash-wheel-track{scroll-behavior:auto}}
+</style>
 </head><body><div id="settings-cube-glow" aria-hidden="true"></div><canvas id="scene" aria-label="Cube de verre 3D STASH en arrière-plan"></canvas><div id="loader" class="loader" aria-hidden="true">Préparation de STASH</div>
 <header class="top"><div class="brand"><img class="stash-brand-image" src="./assets/stash-logo.png" alt="STASH"><strong>STASH</strong></div><span style="grid-column:2;grid-row:1;font-size:13px;font-weight:700;color:#eee">Paramètres</span><button class="back" onclick="location.href='profile.html'">Terminé</button><button class="confess-bell" id="confessBell" aria-label="Notifications">🔔<span class="confess-bell-count" id="confessBellCount" hidden>0</span></button></header>
 <main><div class="settings-frame"><section class="hero"><h1>Paramètres</h1><p>Personnalise ton expérience STASH, protège ton compte et garde le contrôle de tes données.</p></section>
-<section class="card" id="profileAnimationCard"><h2>✨ Animation du profil</h2><p class="desc">Choisis l’effet affiché derrière les informations de ton profil. Ton choix sera conservé sur ton compte et appliqué partout.</p><label class="hint" for="profileAnimation">Animation affichée sur mon profil</label><select class="field" id="profileAnimation"><option value="flames">🔥 Flammes ASCII</option><option value="rain">🌧️ Pluie sur la vitre</option><option value="hearts">💗 Cœur battant ASCII</option><option value="nature">🌿 Prairie & lucioles ASCII</option><option value="koi">🐟 Carpes Koï ASCII</option><option value="leaves">🍂 Feuilles d’automne ASCII</option><option value="none" selected>Aucune animation</option></select><button class="save" id="saveProfileAnimation">Enregistrer mon animation</button><p class="hint" id="profileAnimationStatus" aria-live="polite">Chargement de ta préférence…</p></section>
+<section class="card" id="profileAnimationCard"><h2>✨ Animation du profil</h2><p class="desc">Choisis l’effet affiché derrière les informations de ton profil. Ton choix sera conservé sur ton compte et appliqué partout.</p><label class="hint" id="profileAnimationLabel">Fais défiler pour découvrir les animations</label>
+<select class="field" id="profileAnimation" aria-hidden="true" tabindex="-1" style="position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important">
+<option value="flames">🔥 Flammes ASCII</option><option value="rain">🌧️ Pluie sur la vitre</option><option value="hearts">💗 Cœur battant ASCII</option><option value="nature">🌿 Prairie & lucioles ASCII</option><option value="koi">🐟 Carpes Koï ASCII</option><option value="leaves">🍂 Feuilles d’automne ASCII</option><option value="none">Aucune animation</option></select>
+<div class="stash-animation-wheel" id="stashAnimationWheel" aria-label="Aperçu des animations du profil">
+ <button class="stash-wheel-arrow" type="button" data-wheel-step="-1" aria-label="Animation précédente">‹</button>
+ <div class="stash-wheel-window"><div class="stash-wheel-track" id="stashWheelTrack">
+  <article class="stash-wheel-slide" data-value="flames"><div class="stash-wheel-preview"><canvas aria-label="Aperçu des flammes"></canvas><span class="stash-wheel-overlay">ASCII MOTION</span></div><strong>🔥 Flammes ASCII</strong><small>Des flammes qui dansent derrière ton profil</small></article>
+  <article class="stash-wheel-slide" data-value="rain"><div class="stash-wheel-preview"><canvas aria-label="Aperçu de la pluie"></canvas><span class="stash-wheel-overlay">RAIN EFFECT</span></div><strong>🌧️ Pluie sur la vitre</strong><small>Des gouttes qui glissent sur l’écran</small></article>
+  <article class="stash-wheel-slide" data-value="hearts"><div class="stash-wheel-preview"><canvas aria-label="Aperçu des cœurs"></canvas><span class="stash-wheel-overlay">HEARTBEAT</span></div><strong>💗 Cœur battant ASCII</strong><small>Des cœurs qui flottent et pulsent</small></article>
+  <article class="stash-wheel-slide" data-value="nature"><div class="stash-wheel-preview"><canvas aria-label="Aperçu de la prairie"></canvas><span class="stash-wheel-overlay">NATURE MODE</span></div><strong>🌿 Prairie & lucioles</strong><small>Une ambiance végétale et lumineuse</small></article>
+  <article class="stash-wheel-slide" data-value="koi"><div class="stash-wheel-preview"><canvas aria-label="Aperçu des carpes koï"></canvas><span class="stash-wheel-overlay">KOI POND</span></div><strong>🐟 Carpes Koï ASCII</strong><small>Des carpes qui nagent dans leur bassin</small></article>
+  <article class="stash-wheel-slide" data-value="leaves"><div class="stash-wheel-preview"><canvas aria-label="Aperçu des feuilles"></canvas><span class="stash-wheel-overlay">AUTUMN FALL</span></div><strong>🍂 Feuilles d’automne</strong><small>Des feuilles qui tourbillonnent doucement</small></article>
+  <article class="stash-wheel-slide" data-value="none"><div class="stash-wheel-preview stash-wheel-none"><span>AUCUNE<br>ANIMATION</span></div><strong>◻️ Aucune animation</strong><small>Un profil épuré, sans effet animé</small></article>
+ </div></div>
+ <button class="stash-wheel-arrow" type="button" data-wheel-step="1" aria-label="Animation suivante">›</button>
+</div>
+<div class="stash-wheel-footer"><span id="stashWheelCounter">1 / 7</span><div id="stashWheelDots" aria-label="Choisir une animation"></div><span>Glisse pour explorer</span></div><button class="save" id="saveProfileAnimation">Enregistrer mon animation</button><p class="hint" id="profileAnimationStatus" aria-live="polite">Chargement de ta préférence…</p></section>
 <section class="card" id="privacyAccountCard"><h2>🔒 Confidentialité du compte</h2><p class="desc">Choisis qui peut consulter tes publications.</p><div class="privacy-choice"><label><input type="radio" name="accountPrivacy" value="false"> <span><strong>Compte public</strong><small>Tout le monde peut voir tes publications et s’abonner directement.</small></span></label><label><input type="radio" name="accountPrivacy" value="true"> <span><strong>Compte privé</strong><small>Seuls les abonnés que tu acceptes peuvent voir tes publications.</small></span></label></div><button class="save" id="savePrivacySettings">Enregistrer la confidentialité</button><p class="hint" id="privacyStatus" aria-live="polite">Chargement…</p></section>
 <section class="card" id="followRequestsCard"><h2>👥 Demandes d’abonnement <span id="followRequestsCount"></span></h2><p class="desc">Accepte uniquement les personnes auxquelles tu souhaites donner accès à tes publications.</p><div id="followRequestsList"><div class="empty">Chargement…</div></div></section>
 <section class="card"><h2>Messages privés</h2><p class="desc">Choisis qui peut démarrer une conversation avec toi.</p><select class="field" id="messageRule"><option value="everyone">Tout le monde</option><option value="followers">Uniquement les personnes que je suis</option><option value="nobody">Personne</option></select><button class="save" id="saveSettings">Enregistrer</button><p class="hint">Les personnes que tu bloques ne peuvent pas te contacter. Le réglage s’applique aux nouvelles conversations.</p></section>
@@ -1272,4 +1310,35 @@ nav.confess-global-nav .stash-nav-slide-pill{
   backdrop-filter:none!important;
 }
 </style>
+<script id="stash-animation-wheel-engine">
+(()=>{
+ const root=document.getElementById('stashAnimationWheel'),track=document.getElementById('stashWheelTrack'),select=document.getElementById('profileAnimation');
+ if(!root||!track||!select||root.dataset.ready==='1')return;root.dataset.ready='1';
+ const slides=[...track.querySelectorAll('.stash-wheel-slide')],dots=document.getElementById('stashWheelDots'),counter=document.getElementById('stashWheelCounter');
+ const names=slides.map(x=>x.dataset.value);let active=0,raf=0,started=false;
+ names.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Afficher '+(i+1));b.addEventListener('click',()=>go(i));dots.appendChild(b)});
+ const dotButtons=[...dots.querySelectorAll('button')];
+ function update(i){active=Math.max(0,Math.min(slides.length-1,i));counter.textContent=(active+1)+' / '+slides.length;dotButtons.forEach((b,j)=>b.classList.toggle('active',j===active));select.value=names[active];}
+ function go(i){i=(i+slides.length)%slides.length;track.scrollTo({left:slides[i].offsetLeft-track.offsetLeft,behavior:'smooth'});update(i)}
+ root.querySelectorAll('[data-wheel-step]').forEach(b=>b.addEventListener('click',()=>go(active+Number(b.dataset.wheelStep))));
+ let scrollTimer;track.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{const center=track.scrollLeft+track.clientWidth/2;let best=0,dist=Infinity;slides.forEach((el,i)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-center);if(d<dist){dist=d;best=i}});update(best)},45)},{passive:true});
+ select.addEventListener('change',()=>{const i=names.indexOf(select.value);if(i>=0&&i!==active)go(i)});
+ function sync(){const i=Math.max(0,names.indexOf(select.value));track.scrollLeft=slides[i].offsetLeft-track.offsetLeft;update(i)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(sync,80));else setTimeout(sync,80);
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const palettes={flames:['#ffad72','#ff6b45','#ffd28b'],rain:['#7ecbff','#b6e4ff','#5797d8'],hearts:['#ff6cab','#ff9bc9','#ff477e'],nature:['#8de6a2','#d5f7a1','#f7d879'],koi:['#ffad72','#f5f0e9','#ff704f'],leaves:['#ffad72','#d97939','#e8c06a']};
+ const symbols={flames:'({',rain:'│',hearts:'♡',nature:'✦',koi:'◉',leaves:'❧'};
+ function draw(canvas,type,t){const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width= Math.max(1,Math.floor(canvas.clientWidth*(devicePixelRatio||1))),h=canvas.height=Math.max(1,Math.floor(canvas.clientHeight*(devicePixelRatio||1)));ctx.setTransform(devicePixelRatio||1,0,0,devicePixelRatio||1,0,0);const W=canvas.clientWidth,H=canvas.clientHeight;ctx.clearRect(0,0,W,H);const colors=palettes[type]||['#aaa'];ctx.globalAlpha=.9;
+ if(type==='flames'){for(let i=0;i<34;i++){const x=(i*37%W),y=H-((t*.055+i*19)%(H+25));ctx.fillStyle=colors[i%3];ctx.font=(12+i%3*3)+'px monospace';ctx.shadowBlur=12;ctx.shadowColor=colors[i%3];ctx.fillText(symbols[type],x,y)}}
+ if(type==='rain'){for(let i=0;i<75;i++){const x=(i*29%W),y=(t*.16+i*17)%(H+20);ctx.strokeStyle=colors[i%3];ctx.globalAlpha=.3+(i%4)*.12;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+10+i%9);ctx.stroke()}ctx.globalAlpha=.7;ctx.font='12px monospace';ctx.fillStyle='#b6e4ff';ctx.fillText('│  │   │  │   │',W*.18,H*.52)}
+ if(type==='hearts'){for(let i=0;i<17;i++){const x=(i*43%W),y=H-((t*.035+i*23)%(H+25));ctx.fillStyle=colors[i%3];ctx.globalAlpha=.45+.45*Math.abs(Math.sin(t*.003+i));ctx.font=(12+i%4*3)+'px serif';ctx.fillText(i%2?'♡':'♥',x,y)}}
+ if(type==='nature'){ctx.strokeStyle='#5e9d69';ctx.lineWidth=2;for(let i=0;i<13;i++){const x=i*W/12;ctx.beginPath();ctx.moveTo(x,H);ctx.quadraticCurveTo(x-8,H-24,x+Math.sin(t*.001+i)*8,H-48-i%3*9);ctx.stroke()}for(let i=0;i<22;i++){const x=(i*31%W),y=H-((i*13)%55)-8;ctx.fillStyle=colors[i%3];ctx.globalAlpha=.35+.6*Math.abs(Math.sin(t*.002+i));ctx.shadowBlur=10;ctx.shadowColor=colors[i%3];ctx.beginPath();ctx.arc(x+Math.sin(t*.001+i)*5,y,2+i%2,0,Math.PI*2);ctx.fill()}}
+ if(type==='koi'){for(let i=0;i<4;i++){const x=(t*.018*(i%2?1:-1)+i*91)%(W+80)-40,y=42+i*34+Math.sin(t*.001+i)*9;ctx.save();ctx.translate(x,y);ctx.scale(i%2?-1:1,1);ctx.fillStyle=colors[i%3];ctx.shadowBlur=10;ctx.shadowColor=colors[i%3];ctx.beginPath();ctx.ellipse(0,0,20,8,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(-29,-8);ctx.lineTo(-29,8);ctx.closePath();ctx.fill();ctx.restore()}}
+ if(type==='leaves'){for(let i=0;i<25;i++){const x=(i*41+Math.sin(t*.001+i)*22)%W,y=(t*.035+i*19)%(H+20);ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*.0015+i));ctx.fillStyle=colors[i%3];ctx.globalAlpha=.75;ctx.font=(13+i%4*3)+'px serif';ctx.fillText('❧',0,0);ctx.restore()}}
+ ctx.globalAlpha=1;ctx.shadowBlur=0;}
+ function animate(now){raf=requestAnimationFrame(animate);slides.forEach(slide=>{const c=slide.querySelector('canvas');if(c)draw(c,slide.dataset.value,now)});}
+ if(!reduced){raf=requestAnimationFrame(animate)}else slides.forEach(slide=>{const c=slide.querySelector('canvas');if(c)draw(c,slide.dataset.value,1000)});
+ window.addEventListener('pagehide',()=>cancelAnimationFrame(raf),{once:true});
+})();
+</script>
 </body></html>
