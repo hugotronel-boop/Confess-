@@ -921,6 +921,21 @@ html,body{background:#000!important;background-image:none!important}
   pointer-events:none;
 }
 </style>
+<style id="stash-profile-stats-above-flames">
+/* Les statistiques du profil restent au premier plan, les flammes en arrière-plan */
+.profile-stats{
+  position:relative!important;
+  z-index:3!important;
+  isolation:isolate;
+}
+.profile-stats .stat,
+.profile-stats .stat-action,
+.profile-stats .stat strong,
+.profile-stats .stat span{
+  position:relative!important;
+  z-index:4!important;
+}
+</style>
 <script id="stash-profile-flames-animation">
 (function(){
   var box=document.getElementById('stash-profile-flames');
