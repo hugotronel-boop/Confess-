@@ -901,6 +901,25 @@ html,body{background:#000!important;background-image:none!important}
  .stash-profile-flames{height:255px;margin:0 calc(50% - 50vw) -255px;transform:translateY(-180px)}
 }
 </style>
+<style id="stash-profile-flames-black-divider">
+/* Bande noire devant les flammes, au niveau du titre Publications */
+.profile-posts-heading{
+  border-bottom:0!important;
+  position:relative!important;
+  isolation:isolate;
+}
+.profile-posts-heading::after{
+  content:"";
+  position:absolute;
+  left:calc(50% - 50vw);
+  bottom:0;
+  width:100vw;
+  height:8px;
+  background:#000;
+  z-index:5;
+  pointer-events:none;
+}
+</style>
 <script id="stash-profile-flames-animation">
 (function(){
   var box=document.getElementById('stash-profile-flames');
