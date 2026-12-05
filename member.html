@@ -894,13 +894,7 @@ document.querySelectorAll('[data-follow-type]').forEach(b=>b.addEventListener('c
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('followModal').hidden)closeFollowModal()});
 
 load()})();</script>
-<nav class="bottomnav confess-global-nav stash-threads-nav" aria-label="Navigation principale">
-<a href="./index.html" data-nav="home" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.8 12 3.8l8.5 7v9a1.7 1.7 0 0 1-1.7 1.7h-14a1.7 1.7 0 0 1-1.7-1.7z"/><path d="M9 21.3v-7h6v7"/></svg></a>
-<a href="./messages.html" data-nav="messages" aria-label="Messages" title="Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.7-.8L4 19l1-3.7a7.2 7.2 0 0 1-1-3.8A7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg></a>
-<a href="./publish.html" data-nav="publish" class="nav-publish-center" aria-label="Publier" title="Publier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
-<a href="./notifications.html" data-nav="notifications" aria-label="Activité" title="Activité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5.2-8.2 10.2-8.2 10.2S3.8 14 3.8 8.8A4.3 4.3 0 0 1 12 6.4a4.3 4.3 0 0 1 8.2 2.4Z"/></svg><span class="stash-nav-notif-count" id="stashNavNotifCount" hidden>0</span></a>
-<a href="./profile.html" data-nav="profile" aria-label="Profil" title="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.7-3.5 3.2-5.3 7.5-5.3s6.8 1.8 7.5 5.3"/></svg></a>
-</nav><style id="stash-nav-notification-badge">
+<style id="stash-nav-notification-badge">
 .confess-global-nav a[data-nav="notifications"]{position:relative!important}
 .confess-global-nav .stash-nav-notif-count{position:absolute!important;top:0!important;left:calc(50% + 9px)!important;z-index:5!important;display:flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#fff!important;color:#080808!important;font:800 9px/1 Inter,system-ui,sans-serif!important;letter-spacing:-.2px;box-shadow:0 1px 5px #0008}
 .confess-global-nav .stash-nav-notif-count[hidden]{display:none!important}
