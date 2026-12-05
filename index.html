@@ -1909,8 +1909,8 @@ nav.querySelectorAll('a[data-nav]').forEach(a=>{const active=a.dataset.nav===cur
   }
   nav.style.removeProperty('display');
   const gap=vv?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):0;
-  // Garde toujours un espace visible sous la barre, même quand le clavier est fermé.
-  nav.style.setProperty('bottom','calc('+gap+'px + 12px)','important');
+  // Aligne la barre au ras du bas, comme sur les autres pages, tout en suivant le clavier.
+  nav.style.setProperty('bottom',gap+'px','important');
  };
  update();
  if(vv){vv.addEventListener('resize',update);vv.addEventListener('scroll',update)}
