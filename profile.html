@@ -873,6 +873,35 @@ html,body{background:#000!important;background-image:none!important}
  <div class="stats profile-stats"><div class="stat"><strong id="myPostsStat">—</strong><span>Publications</span></div><button class="stat stat-action" type="button" data-follow-list="followers"><strong id="myFollowersStat">—</strong><span>Abonnés</span></button><button class="stat stat-action" type="button" data-follow-list="following"><strong id="myFollowingStat">—</strong><span>Abonnements</span></button></div>
 </section>
 
+
+<!-- Décoration Flammes : affichée au-dessus des publications du profil -->
+<section class="stash-profile-flames" id="stash-profile-flames" aria-label="Animation de flammes">
+  <canvas id="stash-flames-canvas" aria-hidden="true"></canvas>
+</section>
+<style>
+.stash-profile-flames{position:relative;width:100%;height:132px;margin:12px 0 2px;overflow:hidden;pointer-events:none;background:transparent}
+#stash-flames-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media(max-width:640px){.stash-profile-flames{height:112px;margin-top:8px}}
+</style>
+<script>
+(function(){
+ const box=document.getElementById('stash-profile-flames'),c=document.getElementById('stash-flames-canvas');
+ if(!box||!c||!c.getContext)return;
+ const ctx=c.getContext('2d');let W=0,H=0,dpr=1,S=1,t=0,last=performance.now(),parts=[];
+ function resize(){const r=box.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=Math.max(1,W*dpr);c.height=Math.max(1,H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);S=Math.min(W,H)/170;ctx.clearRect(0,0,W,H)}
+ new ResizeObserver(resize).observe(box);resize();
+ const glow=document.createElement('canvas');glow.width=glow.height=64;
+ {const g=glow.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,140,30,1)');gr.addColorStop(.4,'rgba(255,90,10,.45)');gr.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
+ const rnd=(a,b)=>a+Math.random()*(b-a),gauss=()=> (Math.random()+Math.random()+Math.random()-1.5)/1.5;
+ function spawn(){const n=Math.min(10,Math.ceil(W/55));for(let i=0;i<n;i++){const p={seed:Math.random()*100,life:0};p.x=rnd(-5,W+5);p.y=H+8;const hm=.6+.4*Math.sin(p.x*.035+t*1.3)*Math.sin(p.x*.08-t*.9);p.vx=gauss()*13*(H/130);p.vy=-rnd(95,245)*(H/130)*hm*(.55+.6*Math.random());p.size=rnd(.8,1.35);p.max=rnd(.7,1.45);parts.push(p)}}
+ function color(f){let r,g,b;if(f>.65){const k=(f-.65)/.35;r=255;g=Math.round(150+k*95);b=Math.round(30+k*140)}else if(f>.3){const k=(f-.3)/.35;r=255;g=Math.round(70+k*80);b=Math.round(10+k*20)}else{const k=f/.3;r=Math.round(150+k*105);g=Math.round(30+k*40);b=10}return[r,g,b]}
+ const Y=['@','&','8','%','{','(',')','}'],M=['(','{','/','\\',')','}','|','<','>'],O=['~','^',"'",'"','.',',',':','`','-'];
+ function glyphs(p,f){const ang=Math.atan2(p.vy,p.vx),cos=Math.cos(ang),sin=Math.sin(ang),px=-sin,py=cos,al=Math.pow(f,.7),fs=Math.max(6,(9+9*f)*S*p.size);ctx.font='bold '+fs+'px ui-monospace,Menlo,Consolas,monospace';ctx.textAlign='center';ctx.textBaseline='middle';for(let i=0;i<3;i++){const k=i/3,ff=f*(1-k*.5),set=ff>.7?Y:ff>.35?M:O,idx=Math.floor(p.seed*7+i*3+t*10*(1+i*.3))%set.length,side=(i%2?1:-1)*(2+4*f)*S*Math.sin(t*8+p.seed+i),x=p.x-cos*k*fs*2.2+px*side,y=p.y-sin*k*fs*2.2+py*side,cc=color(ff);ctx.fillStyle='rgba('+cc[0]+','+cc[1]+','+cc[2]+','+(al*(1-k*.4))+')';ctx.save();ctx.translate(x,y);ctx.rotate(ang+Math.PI/2+Math.sin(t*6+p.seed+i)*.4);ctx.fillText(set[idx],0,0);ctx.restore()}}
+ let raf;function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;ctx.clearRect(0,0,W,H);spawn();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22;for(let gx=0;gx<=W+60;gx+=75)ctx.drawImage(glow,gx-55,H-95+5*Math.sin(t*5+gx),110,110);for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life+=dt;if(p.life>=p.max){parts.splice(i,1);continue}p.vx+=Math.sin(t*3+p.seed+p.y*.02)*30*S*dt;p.vy-=12*S*dt;p.vx*=1-.6*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const f=1-p.life/p.max,s=(24+28*f)*S*p.size;ctx.globalAlpha=.28*f;ctx.drawImage(glow,p.x-s/2,p.y-s/2,s,s);ctx.globalAlpha=1;glyphs(p,f)}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';raf=requestAnimationFrame(frame)}
+ raf=requestAnimationFrame(frame);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf)}else{last=performance.now();raf=requestAnimationFrame(frame)}});
+})();
+</script>
 <div class="profile-posts-heading"><h2>Publications</h2><span class="count" id="postCount">—</span></div><div id="myPosts"><div class="loading">Chargement de ton espace…</div></div>
 </main><div class="follow-modal" id="followModal" hidden><div class="follow-shade" data-follow-close></div><section class="follow-dialog" role="dialog" aria-modal="true" aria-labelledby="followModalTitle"><header class="follow-dialog-head"><div><h2 id="followModalTitle">Abonnés</h2><p id="followModalSubtitle">Les personnes de cette communauté</p></div><button class="follow-close" type="button" data-follow-close aria-label="Fermer">×</button></header><div class="follow-switch"><button type="button" data-follow-type="followers" class="active">Abonnés</button><button type="button" data-follow-type="following">Abonnements</button></div><div class="follow-list" id="followList"><div class="loading">Chargement…</div></div></section></div><div class="toast" id="toast"></div>
 <script>
