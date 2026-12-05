@@ -879,18 +879,17 @@ html,body{background:#000!important;background-image:none!important}
   <canvas id="stash-flames-canvas" aria-hidden="true"></canvas>
 </section>
 <style id="stash-profile-flames-layout">
-/* Flammes en superposition : aucun espace réservé dans le profil */
+/* Flammes superposées sans réserver de place au contenu suivant */
 .stash-profile-flames{
  position:relative;z-index:0;
  width:100vw;max-width:none;
- height:0;margin:0 calc(50% - 50vw);
+ height:290px;margin:0 calc(50% - 50vw) -290px;
  overflow:visible;pointer-events:none;background:transparent;
  border:0!important;outline:0!important;box-shadow:none!important;
 }
 #stash-flames-canvas{
- position:absolute;left:0;right:0;bottom:0;top:auto;
- width:100%;height:290px;display:block;opacity:.6!important;
- overflow:visible;border:0!important;outline:0!important;
+ position:absolute;inset:0;width:100%;height:100%;display:block;
+ opacity:.6!important;overflow:visible;border:0!important;outline:0!important;
  -webkit-mask-image:linear-gradient(to top,transparent 0%,#000 13%,#000 57%,transparent 100%);
  mask-image:linear-gradient(to top,transparent 0%,#000 13%,#000 57%,transparent 100%);
 }
@@ -898,7 +897,7 @@ html,body{background:#000!important;background-image:none!important}
 .profile-posts-heading h2{position:relative;z-index:2}
 #myPosts{position:relative;z-index:1}
 @media(max-width:640px){
- #stash-flames-canvas{height:255px}
+ .stash-profile-flames{height:255px;margin:0 calc(50% - 50vw) -255px}
 }
 </style>
 <script>
