@@ -901,66 +901,116 @@ html,body{background:#000!important;background-image:none!important}
  .stash-profile-flames{height:255px;margin:0 calc(50% - 50vw) -255px;transform:translateY(-145px)}
 }
 </style>
-<script>
+<script id="stash-profile-flames-animation">
 (function(){
- const box=document.getElementById('stash-profile-flames');
- const canvas=document.getElementById('stash-flames-canvas');
- if(!box||!canvas) return;
- const ctx=canvas.getContext('2d');
- if(!ctx) return;
- let W=0,H=0,dpr=1,last=0,raf=0,embers=[];
- const chars=['(','{','}','(',')','{','/','\\\\','|'];
- const rand=(a,b)=>a+Math.random()*(b-a);
- function resize(){
-  const rect=box.getBoundingClientRect();
-  W=Math.max(1,rect.width); H=Math.max(1,rect.height);
-  dpr=Math.min(window.devicePixelRatio||1,2);
-  canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
- }
- if('ResizeObserver' in window) new ResizeObserver(resize).observe(box);
- window.addEventListener('resize',resize,{passive:true});
- resize();
- function addFlame(){
-  const count=Math.max(1,Math.ceil(W/24));
-  for(let i=0;i<count;i++){
-   const x=rand(0,W);
-   const height=rand(H*.42,H*.88);
-   embers.push({x,y:H+rand(0,22),origin:x,vx:rand(-9,9),vy:-rand(65,125),life:0,max:height/rand(65,125),size:rand(10,17),seed:Math.random()*chars.length});
+  var box=document.getElementById('stash-profile-flames');
+  var c=document.getElementById('stash-flames-canvas');
+  if(!box||!c) return;
+  var ctx=c.getContext('2d');
+  if(!ctx) return;
+  var W,H,dpr,S;
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    var rect=box.getBoundingClientRect();
+    W=Math.max(1,rect.width); H=Math.max(1,rect.height);
+    c.width=W*dpr; c.height=H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    S=Math.min(W,H)/700;
+    ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   }
- }
- function draw(now){
-  const dt=Math.min((now-last)/1000,.035)||.016; last=now;
-  ctx.clearRect(0,0,W,H);
-  if(embers.length<Math.max(30,W*.22)) addFlame();
-  for(let i=embers.length-1;i>=0;i--){
-   const p=embers[i]; p.life+=dt;
-   if(p.life>=p.max){embers.splice(i,1);continue;}
-   const progress=p.life/p.max;
-   p.x+=p.vx*dt+Math.sin(now*.0018+p.seed)*10*dt;
-   p.y+=p.vy*dt;
-   const fade=Math.sin(Math.PI*progress)*.78;
-   const size=p.size*(.72+.35*(1-progress));
-   const glow=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,size*2.7);
-   glow.addColorStop(0,'rgba(255,145,35,'+(fade*.26)+')');
-   glow.addColorStop(.45,'rgba(255,75,18,'+(fade*.12)+')');
-   glow.addColorStop(1,'rgba(255,50,0,0)');
-   ctx.fillStyle=glow;ctx.fillRect(p.x-size*3,p.y-size*3,size*6,size*6);
-   const ch=chars[(Math.floor(p.seed+p.life*9))%chars.length];
-   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(now*.002+p.seed)*.22);
-   ctx.font='700 '+size+'px ui-monospace,Menlo,Consolas,monospace';
-   ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.shadowColor='rgba(255,105,25,.75)';ctx.shadowBlur=size*.85;
-   ctx.fillStyle='rgba(255,'+Math.round(95+110*(1-progress))+','+Math.round(25+65*(1-progress))+','+fade+')';
-   ctx.fillText(ch,0,0);
-   ctx.restore();
+  window.addEventListener('resize',resize,{passive:true});
+  if('ResizeObserver' in window) new ResizeObserver(resize).observe(box);
+  resize();
+
+  var glow=document.createElement('canvas');glow.width=glow.height=64;
+  (function(){
+    var g=glow.getContext('2d');
+    var gr=g.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0,'rgba(255,140,30,1)');
+    gr.addColorStop(.4,'rgba(255,90,10,.45)');
+    gr.addColorStop(1,'rgba(255,60,0,0)');
+    g.fillStyle=gr;g.fillRect(0,0,64,64);
+  })();
+
+  var parts=[],t=0,last=performance.now(),raf=0;
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function gauss(){return (Math.random()+Math.random()+Math.random()-1.5)/1.5}
+
+  function spawn(){
+    var n=Math.min(14,Math.ceil(W/70));
+    for(var i=0;i<n;i++){
+      var p={seed:Math.random()*100,life:0};
+      p.x=rnd(-10,W+10);p.y=H+10;
+      var hm=.6+.4*Math.sin(p.x*.012+t*1.3)*Math.sin(p.x*.031-t*.9);
+      p.vx=gauss()*20*(H/700);
+      p.vy=-rnd(200,520)*(H/700)*hm*(.55+.6*Math.random());
+      p.size=rnd(.9,1.6);p.max=rnd(.9,2.0);
+      parts.push(p);
+    }
   }
-  raf=requestAnimationFrame(draw);
- }
- function start(){if(!raf){last=performance.now();raf=requestAnimationFrame(draw)}}
- function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
- document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
- start();
+
+  function color(f){
+    var r,g,b;
+    if(f>.65){var k=(f-.65)/.35;r=255;g=Math.round(150+k*95);b=Math.round(30+k*140)}
+    else if(f>.3){var k2=(f-.3)/.35;r=255;g=Math.round(70+k2*80);b=Math.round(10+k2*20)}
+    else{var k3=f/.3;r=Math.round(150+k3*105);g=Math.round(30+k3*40);b=10}
+    return [r,g,b];
+  }
+
+  var GL_Y=['@','&','8','%','{','(','}',')'];
+  var GL_M=['(','{','/','\\',')','}','|','<','>'];
+  var GL_O=['~','^',"'",'"','.',',',':','`','-'];
+  function glyphs(p,f){
+    var ang=Math.atan2(p.vy,p.vx),cos=Math.cos(ang),sin=Math.sin(ang),px=-sin,py=cos;
+    var al=Math.pow(f,.7);
+    var fs=Math.max(7,(11+9*f)*S*p.size);
+    ctx.font='bold '+fs+'px ui-monospace,Menlo,Consolas,monospace';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    for(var i=0;i<3;i++){
+      var k=i/3,ff=f*(1-k*.5);
+      var set=ff>.7?GL_Y:(ff>.35?GL_M:GL_O);
+      var idx=Math.floor(p.seed*7+i*3+t*10*(1+i*.3))%set.length;
+      var side=(i%2?1:-1)*(3+5*f)*S*Math.sin(t*8+p.seed+i);
+      var x=p.x-cos*k*fs*2.2+px*side,y=p.y-sin*k*fs*2.2+py*side;
+      var cc=color(ff);
+      ctx.fillStyle='rgba('+cc[0]+','+cc[1]+','+cc[2]+','+(al*(1-k*.4))+')';
+      ctx.save();ctx.translate(x,y);
+      ctx.rotate(ang+Math.PI/2+Math.sin(t*6+p.seed+i)*.4);
+      ctx.fillText(set[idx],0,0);ctx.restore();
+    }
+  }
+
+  function frame(now){
+    var dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(0,0,W,H);
+    spawn();
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=.3;
+    for(var gx=0;gx<=W+90;gx+=90){
+      ctx.drawImage(glow,gx-130,H-170+10*Math.sin(t*5+gx),260,260);
+    }
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i];p.life+=dt;
+      if(p.life>=p.max){parts.splice(i,1);continue}
+      p.vx+=Math.sin(t*3+p.seed+p.y*.02)*60*S*dt;
+      p.vy-=25*S*dt;p.vx*=(1-.6*dt);
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      var f=1-p.life/p.max;
+      ctx.globalAlpha=.35*f;
+      var size=(36+40*f)*S*p.size;
+      ctx.drawImage(glow,p.x-size/2,p.y-size/2,size,size);
+      ctx.globalAlpha=1;
+      glyphs(p,f);
+    }
+    ctx.globalAlpha=1;
+    ctx.globalCompositeOperation='source-over';
+    raf=requestAnimationFrame(frame);
+  }
+  function start(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+  function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
+  document.addEventListener('visibilitychange',function(){document.hidden?stop():start()});
+  start();
 })();
 </script>
 <div class="profile-posts-heading"><h2>Publications</h2><span class="count" id="postCount">—</span></div><div id="myPosts"><div class="loading">Chargement de ton espace…</div></div>
