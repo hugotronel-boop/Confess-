@@ -922,10 +922,14 @@ html,body{background:#000!important;background-image:none!important}
 }
 </style>
 <style id="stash-profile-stats-above-flames">
-/* Les statistiques du profil restent au premier plan, les flammes en arrière-plan */
-.profile-stats{
+/* Profil et statistiques au premier plan, au-dessus des flammes */
+.profile-card{
   position:relative!important;
   z-index:3!important;
+}
+.profile-stats{
+  position:relative!important;
+  z-index:4!important;
   isolation:isolate;
 }
 .profile-stats .stat,
@@ -933,13 +937,15 @@ html,body{background:#000!important;background-image:none!important}
 .profile-stats .stat strong,
 .profile-stats .stat span{
   position:relative!important;
-  z-index:4!important;
+  z-index:5!important;
+  opacity:1!important;
 }
 .profile-stats .stat strong,
-.profile-stats .stat-action strong{
+.profile-stats .stat-action strong,
+.profile-stats .stat span,
+.profile-stats .stat-action span{
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
-  opacity:1!important;
   text-shadow:none!important;
 }
 </style>
