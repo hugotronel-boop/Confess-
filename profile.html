@@ -964,10 +964,18 @@ html,body{background:#000!important;background-image:none!important}
 }
 </style>
 <script id="stash-profile-flames-animation">
-(function(){
+(async function(){
   var box=document.getElementById('stash-profile-flames');
   var c=document.getElementById('stash-flames-canvas');
   if(!box||!c) return;
+  try{
+    var {data:{session}}=await db.auth.getSession();
+    if(session?.user?.user_metadata?.stash_profile_animation==='none'){
+      box.style.display='none';
+      return;
+    }
+  }catch(e){console.warn('STASH profile animation preference:',e)}
+
   var ctx=c.getContext('2d');
   if(!ctx) return;
   var W,H,dpr,S;
