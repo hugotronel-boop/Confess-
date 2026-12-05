@@ -1301,6 +1301,28 @@ html,body{background:#000!important;background-image:none!important}
   var box=document.getElementById('stash-profile-flames');
   var c=document.getElementById('stash-flames-canvas');
   if(!box||!c) return;
+
+  // Étend l'animation depuis le haut de la carte profil jusqu'au titre des publications.
+  // La zone reste superposée et ne modifie pas la mise en page ni les interactions.
+  var profileCard=box.previousElementSibling;
+  var postsHeading=document.querySelector('.profile-posts-heading');
+  function fitProfileAnimationArea(){
+    if(!profileCard||!postsHeading)return;
+    var cardRect=profileCard.getBoundingClientRect();
+    var headingRect=postsHeading.getBoundingClientRect();
+    var height=Math.max(290,Math.ceil(headingRect.top-cardRect.top));
+    box.style.height=height+'px';
+    box.style.marginBottom=(-height)+'px';
+    box.style.transform='translateY('+(-Math.ceil(cardRect.height))+'px)';
+  }
+  fitProfileAnimationArea();
+  window.addEventListener('resize',fitProfileAnimationArea,{passive:true});
+  if('ResizeObserver'in window){
+    var areaObserver=new ResizeObserver(fitProfileAnimationArea);
+    areaObserver.observe(profileCard);
+    areaObserver.observe(postsHeading);
+  }
+
   try{
     var prefClient=window.supabase.createClient('https://hhntssweslmmqskhoaje.supabase.co','sb_publishable_QTzVtS2OeSMsL6lHZZ1WLA_BnGPLpy3');
     var {data:{session}}=await prefClient.auth.getSession();
