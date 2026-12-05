@@ -2232,4 +2232,29 @@ input,textarea,select,[contenteditable="true"],[contenteditable=""],[role="textb
 #feed .post-menu-wrap .post-menu-panel .post-menu-item{color:#fff!important}
 #feed .post-menu-wrap .post-menu-panel .post-menu-item.danger{color:#ffd0d5!important}
 </style>
+<style id="stash-nav-slide-pill">
+nav.confess-global-nav{position:fixed!important;isolation:isolate!important}
+nav.confess-global-nav .stash-nav-slide-pill{position:absolute!important;z-index:0!important;pointer-events:none!important;display:block!important;left:0;top:0;width:0;height:0;border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.12) 48%,rgba(255,108,171,.17));border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 2px rgba(255,255,255,.28),0 4px 18px rgba(0,0,0,.2),0 0 16px rgba(255,108,171,.12);-webkit-backdrop-filter:blur(13px) saturate(155%);backdrop-filter:blur(13px) saturate(155%);will-change:left,width,transform;transform-origin:center}
+nav.confess-global-nav>a{z-index:1!important}
+nav.confess-global-nav>a.stash-nav-current::before,nav.confess-global-nav>a.stash-bubble-active::before,nav.confess-global-nav>a[aria-current="page"]::before{display:none!important;content:none!important}
+@media(prefers-reduced-motion:reduce){nav.confess-global-nav .stash-nav-slide-pill{transition:none!important}}
+</style>
+<script id="stash-nav-slide-pill-engine">
+(()=>{const nav=document.querySelector('nav.confess-global-nav');if(!nav||nav.dataset.slidePillReady==='1')return;nav.dataset.slidePillReady='1';
+const active=()=>nav.querySelector('a.stash-nav-current,a.stash-bubble-active,a[aria-current="page"]')||nav.querySelector('a[data-nav]');
+if(!active())return;
+const pill=document.createElement('span');pill.className='stash-nav-slide-pill';pill.setAttribute('aria-hidden','true');nav.prepend(pill);
+let current=null,frame=0;
+function move(target,animate=true){if(!target||!nav.isConnected)return;const nr=nav.getBoundingClientRect(),r=target.getBoundingClientRect();const next={left:r.left-nr.left,top:r.top-nr.top,width:r.width,height:r.height};const from=current||next;
+pill.style.top=next.top+'px';pill.style.height=next.height+'px';pill.style.width=next.width+'px';
+if(!animate||!current){pill.style.left=next.left+'px';pill.style.transform='scaleX(1)';current=next;return}
+pill.style.left=from.left+'px';pill.style.width=from.width+'px';
+const delta=next.left-from.left;
+pill.animate([{left:from.left+'px',width:from.width+'px',transform:'scaleX(1)'},{left:(from.left+delta*.52)+'px',width:Math.max(from.width,next.width)*1.13+'px',transform:'scaleX(1.035)'},{left:next.left+'px',width:next.width+'px',transform:'scaleX(1)'}],{duration:560,easing:'cubic-bezier(.22,.82,.22,1)',fill:'forwards'}).onfinish=()=>{pill.style.left=next.left+'px';pill.style.width=next.width+'px';pill.style.transform='scaleX(1)'};
+current=next}
+requestAnimationFrame(()=>move(active(),false));
+nav.addEventListener('click',e=>{const a=e.target.closest('a[data-nav]');if(!a)return;nav.querySelectorAll('a[data-nav]').forEach(x=>{const yes=x===a;x.classList.toggle('stash-nav-current',yes);x.classList.toggle('stash-bubble-active',yes);if(yes)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});move(a,true)});
+window.addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>move(active(),false))});
+})();
+</script>
 </body></html>
