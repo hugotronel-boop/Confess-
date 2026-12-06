@@ -757,7 +757,7 @@ main>.hero p{position:relative;z-index:1;max-width:620px;margin:0;color:#c5c1ca;
 <div id="queue"><div class="empty">Chargement des signalements…</div></div>
 </div></main><div class="toast" id="toast"></div>
 <script>
-(()=>{const URL='https://hhntssweslmmqskhoaje.supabase.co',KEY='sb_publishable_QTzVtS2OeSMsL6lHZZ1WLA_BnGPLpy3',db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);let reports=[],isAdmin=false;
+(()=>{const URL='https://hhntssweslmmqskhoaje.supabase.co',KEY='sb_publishable_QTzVtS2OeSMsL6lHZZ1WLA_BnGPLpy3',db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);let reports=[],isAdmin=false,currentUserId=null;
 const reasons={spam:'Spam',harassment:'Harcèlement',hate:'Haine / discrimination',violence:'Violence',sexual:'Contenu sexuel',self_harm:'Automutilation',privacy:'Vie privée',other:'Autre'};
 const states={pending:'En attente',reviewing:'En cours',resolved:'Traité',dismissed:'Classé'};const actionNames={review:'Prise en charge',hide:'Contenu masqué',remove:'Contenu retiré',restore:'Contenu restauré',dismiss:'Signalement classé',sanction_warning:'Avertissement appliqué',sanction_suspension:'Suspension appliquée',sanction_ban:'Bannissement appliqué'};const contentStates={published:'Publié',hidden:'Masqué',removed:'Retiré'};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -799,7 +799,7 @@ async function loadModerators(){
  const {data,error}=await db.rpc('list_confess_moderators');
  if(error){console.error(error);box.innerHTML='<div class="empty error">Impossible de charger la liste des modérateurs.</div>';return}
  if(!data?.length){box.innerHTML='<div class="empty">Aucun modérateur ajouté pour le moment.</div>';return}
- box.innerHTML=data.map(m=>'<div class="moderator-row"><div><strong>@'+esc(m.username)+'</strong><small>Ajouté le '+date(m.granted_at)+'</small></div><button type="button" data-remove-moderator="'+m.user_id+'">Retirer</button></div>').join('');
+ box.innerHTML=data.map(m=>'<div class="moderator-row"><div><strong>@'+esc(m.username)+'</strong><small>Ajouté le '+date(m.granted_at)+'</small></div>'+(m.user_id===currentUserId?'<small>Administrateur principal</small>':'<button type="button" data-remove-moderator="'+m.user_id+'">Retirer</button>')+'</div>').join('');
 }
 async function searchModerator(){
  const input=$('moderatorUsername'),feedback=$('moderatorFeedback'),result=$('moderatorSearchResult'),username=input.value.trim();
@@ -824,6 +824,7 @@ async function changeModerator(userId,action,btn){
 async function loadHistory(){const box=$('historyList');box.innerHTML='<div class="empty">Chargement…</div>';const {data,error}=await db.from('moderation_actions').select('id,report_id,moderator_id,action,note,created_at').order('created_at',{ascending:false}).limit(30);if(error){console.error(error);box.innerHTML='<div class="empty error">Impossible de charger l’historique.</div>';return}const ids=[...new Set((data||[]).map(x=>x.moderator_id).filter(Boolean))];const {data:profiles}=ids.length?await db.from('profiles').select('id,username').in('id',ids):{data:[]};const names=Object.fromEntries((profiles||[]).map(p=>[p.id,p.username]));if(!data?.length){box.innerHTML='<div class="empty">Aucune décision enregistrée pour le moment.</div>';return}box.innerHTML=data.map(x=>'<article class="history-item"><strong>'+esc(actionNames[x.action]||x.action)+'</strong><p>Par @'+esc(names[x.moderator_id]||'modérateur')+' · Signalement '+esc(String(x.report_id).slice(0,8))+'</p>'+(x.note?'<p>Note : '+esc(x.note)+'</p>':'')+'<small>'+date(x.created_at)+'</small></article>').join('')}
 
 async function init(){const {data:{session}}=await db.auth.getSession();if(!session){location.href='auth.html';return}
+currentUserId=session.user.id;
 const [access,admin]=await Promise.all([db.rpc('can_access_confess_moderation'),db.rpc('can_admin_confess_sanctions')]);
 if(access.error||access.data!==true){console.error(access.error);$('denied').classList.remove('hidden');return}
 isAdmin=admin.data===true;
