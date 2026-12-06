@@ -1287,7 +1287,7 @@ async function loadFeed(reset=true){
  const myReactions=new Map(reactions.filter(r=>session&&r.user_id===session.user.id).map(r=>[r.post_id,r.reaction]));
  const bookmarked=new Set(marks.map(m=>m.post_id));
  if($('sortSelect')?.value==='popular')rows.sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0));
- try{const hidden=new Set(JSON.parse(localStorage.getItem('stash_hidden_reported_posts')||'[]'));rows=rows.filter(p=>!hidden.has(p.id))}catch(e){}
+ try{let hidden=JSON.parse(localStorage.getItem('stash_hidden_reported_posts')||'[]');if(!Array.isArray(hidden))hidden=[];if(session&&hidden.length){const {data:closedReports,error:closedError}=await db.from('reports').select('post_id').eq('reporter_id',session.user.id).in('status',['resolved','dismissed']).not('post_id','is',null);if(!closedError){const completed=new Set((closedReports||[]).map(r=>r.post_id));hidden=hidden.filter(id=>!completed.has(id));localStorage.setItem('stash_hidden_reported_posts',JSON.stringify(hidden));}}const hiddenSet=new Set(hidden);rows=rows.filter(p=>!hiddenSet.has(p.id))}catch(e){console.warn('STASH feed: synchronisation des publications signalées impossible',e)}
  postsCache=rows;
  if(!rows.length){if(reset)$('feed').innerHTML="<div class='empty'>Aucune publication ici pour le moment.<br>À toi d'ouvrir le bal 👀</div>";renderLoadMoreButton();return}
  $('feed').innerHTML=rows.map(p=>{const category=p.categories?.label||'Discussion';return `<article class="post" data-post="${p.id}">
