@@ -425,7 +425,7 @@ function formatMessageBody(value){
  if(gifMatch){
   try{
    const gifUrl=decodeURIComponent(gifMatch[1]),parsed=new URL(gifUrl);
-   if(parsed.protocol==='https:'&&/^(?:[a-z0-9-]+\.)?giphy\.com$/.test(parsed.hostname)){
+   if(parsed.protocol==='https:'&&/^(?:[a-z0-9-]+\.)*giphy\.com$/.test(parsed.hostname)){
     return '<div class="gif-message"><img src="'+esc(parsed.href)+'" alt="GIF animé" loading="lazy" referrerpolicy="no-referrer"></div>'+(gifMatch[2]?' <div>'+esc(gifMatch[2]).replace(/\n/g,'<br>')+'</div>':'');
    }
   }catch(e){}
@@ -880,7 +880,7 @@ $('gifSearch').addEventListener('input',()=>{
 $('gifGrid').addEventListener('click',async event=>{
  const button=event.target.closest('[data-gif-url]');if(!button)return;
  let gifUrl;
- try{gifUrl=decodeURIComponent(button.dataset.gifUrl);const parsed=new URL(gifUrl);if(parsed.protocol!=='https:'||!/^(?:[a-z0-9-]+\.)?giphy\.com$/.test(parsed.hostname))throw new Error('URL GIF invalide')}catch(e){toast('Ce GIF ne peut pas être envoyé.');return}
+ try{gifUrl=decodeURIComponent(button.dataset.gifUrl);const parsed=new URL(gifUrl);if(parsed.protocol!=='https:'||!/^(?:[a-z0-9-]+\.)*giphy\.com$/.test(parsed.hostname))throw new Error('URL GIF invalide')}catch(e){toast('Ce GIF ne peut pas être envoyé.');return}
  selectedGifUrl=gifUrl;
  $('gifDraftPreview').innerHTML='<img src="'+esc(button.querySelector('img')?.src||gifUrl)+'" alt="Aperçu du GIF"><span>GIF prêt à envoyer</span><button type="button" id="removeGifDraft" aria-label="Retirer le GIF">×</button>';
  $('gifDraftPreview').hidden=false;
