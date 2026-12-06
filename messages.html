@@ -880,7 +880,7 @@ $('gifSearch').addEventListener('input',()=>{
 $('gifGrid').addEventListener('click',async event=>{
  const button=event.target.closest('[data-gif-url]');if(!button)return;
  let gifUrl;
- try{gifUrl=(()=>{const rawUrl=String(button.dataset.gifUrl||'').trim();const parsed=new URL(rawUrl.startsWith('//')?'https:'+rawUrl:rawUrl,'https://media.giphy.com');if(!['https:','http:'].includes(parsed.protocol))throw new Error('Protocole GIF invalide');parsed.protocol='https:';gifUrl=parsed.href;if(!parsed.hostname.endsWith('giphy.com'))throw new Error('Hôte GIF inattendu: '+parsed.hostname)})()}catch(e){console.warn('GIF GIPHY refusé:',e,button.dataset.gifUrl);toast('Ce GIF ne peut pas être envoyé.');return}
+ try{const rawUrl=String(button.dataset.gifUrl||'').trim();const parsed=new URL(rawUrl.startsWith('//')?'https:'+rawUrl:rawUrl,'https://media.giphy.com');if(!['https:','http:'].includes(parsed.protocol))throw new Error('Protocole GIF invalide');parsed.protocol='https:';gifUrl=parsed.href;if(!gifUrl)throw new Error('URL GIF vide')}catch(e){console.error('Sélection du GIF impossible:',e,button.dataset.gifUrl);toast('Lien GIF invalide. Réessaie.');return}
  selectedGifUrl=gifUrl;
  $('gifDraftPreview').innerHTML='<img src="'+esc(button.querySelector('img')?.src||gifUrl)+'" alt="Aperçu du GIF"><span>GIF prêt à envoyer</span><button type="button" id="removeGifDraft" aria-label="Retirer le GIF">×</button>';
  $('gifDraftPreview').hidden=false;
