@@ -748,7 +748,7 @@ header.top>.back{grid-column:1!important;grid-row:1!important;justify-self:start
 <main><div class="settings-frame"><section class="hero"><h1>Paramètres</h1><p>Personnalise ton expérience STASH, protège ton compte et garde le contrôle de tes données.</p></section>
 <section class="card" id="profileAnimationCard"><h2>✨ Animation du profil</h2><p class="desc">Choisis l’effet affiché derrière les informations de ton profil. Ton choix sera conservé sur ton compte et appliqué partout.</p><label class="hint" id="profileAnimationLabel">Fais défiler pour découvrir les animations</label>
 <select class="field" id="profileAnimation" aria-hidden="true" tabindex="-1" style="position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important">
-<option value="flames">🔥 Flammes ASCII</option><option value="rain">🌧️ Pluie sur la vitre</option><option value="hearts">💗 Cœur battant ASCII</option><option value="nature">🌿 Prairie & lucioles ASCII</option><option value="koi">🐟 Carpes Koï ASCII</option><option value="leaves">🍂 Feuilles d’automne ASCII</option><option value="jellies">🪼 Méduses ASCII lumineuses</option><option value="none">Aucune animation</option></select>
+<option value="flames">🔥 Flammes ASCII</option><option value="rain">🌧️ Pluie sur la vitre</option><option value="hearts">💗 Cœur battant ASCII</option><option value="nature">🌿 Prairie & lucioles ASCII</option><option value="koi">🐟 Carpes Koï ASCII</option><option value="leaves">🍂 Feuilles d’automne ASCII</option><option value="jellies">🪼 Méduses ASCII lumineuses</option><option value="blackhole">🕳️ Trou noir</option><option value="none">Aucune animation</option></select>
 <div class="stash-animation-wheel" id="stashAnimationWheel" aria-label="Aperçu des animations du profil">
  <button class="stash-wheel-arrow" type="button" data-wheel-step="-1" aria-label="Animation précédente">‹</button>
  <div class="stash-wheel-window"><div class="stash-wheel-track" id="stashWheelTrack">
@@ -758,7 +758,7 @@ header.top>.back{grid-column:1!important;grid-row:1!important;justify-self:start
   <article class="stash-wheel-slide" data-value="nature"><div class="stash-wheel-preview"><canvas aria-label="Aperçu de la prairie"></canvas><span class="stash-wheel-overlay">NATURE MODE</span></div><strong>🌿 Prairie & lucioles</strong><small>Une ambiance végétale et lumineuse</small></article>
   <article class="stash-wheel-slide" data-value="koi"><div class="stash-wheel-preview"><canvas aria-label="Aperçu des carpes koï"></canvas><span class="stash-wheel-overlay">KOI POND</span></div><strong>🐟 Carpes Koï ASCII</strong><small>Des carpes qui nagent dans leur bassin</small></article>
   <article class="stash-wheel-slide" data-value="leaves"><div class="stash-wheel-preview"><canvas aria-label="Aperçu des feuilles"></canvas><span class="stash-wheel-overlay">AUTUMN FALL</span></div><strong>🍂 Feuilles d’automne</strong><small>Des feuilles qui tourbillonnent doucement</small></article>
-  <article class="stash-wheel-slide" data-value="jellies"><div class="stash-wheel-preview"><canvas aria-label="Aperçu des méduses"></canvas><span class="stash-wheel-overlay">JELLYFISH GLOW</span></div><strong>🪼 Méduses ASCII lumineuses</strong><small>Des méduses colorées qui nagent dans un océan de caractères</small></article>
+  <article class="stash-wheel-slide" data-value="jellies"><div class="stash-wheel-preview"><canvas aria-label="Aperçu des méduses"></canvas><span class="stash-wheel-overlay">JELLYFISH GLOW</span></div><strong>🪼 Méduses ASCII lumineuses</strong><small>Des méduses colorées qui nagent dans un océan de caractères</small></article><article class="stash-wheel-slide" data-value="blackhole"><div class="stash-wheel-preview"><canvas aria-label="Aperçu du trou noir"></canvas><span class="stash-wheel-overlay">EVENT HORIZON</span></div><strong>🕳️ Trou noir</strong><small>Un disque d’accrétion incandescent, des étoiles déformées et des objets happés par la gravité</small></article>
    <article class="stash-wheel-slide" data-value="none"><div class="stash-wheel-preview stash-wheel-none"><span>AUCUNE<br>ANIMATION</span></div><strong>◻️ Aucune animation</strong><small>Un profil épuré, sans effet animé</small></article>
  </div></div>
  <button class="stash-wheel-arrow" type="button" data-wheel-step="1" aria-label="Animation suivante">›</button>
@@ -818,7 +818,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 async function names(ids){if(!ids.length)return{};const {data,error}=await db.from('profiles').select('id,username').in('id',ids);if(error)throw error;return Object.fromEntries((data||[]).map(p=>[p.id,p.username||'Membre STASH']))}
 async function profileDetails(ids){if(!ids.length)return{};const {data,error}=await db.from('profiles').select('id,username,avatar_path').in('id',ids);if(error)throw error;return Object.fromEntries((data||[]).map(p=>[p.id,p]))}
 function settingsAvatar(p){const name=p?.username||'Membre STASH';const image=p?.avatar_path?'<img src="'+esc(db.storage.from("confess-avatars").getPublicUrl(p.avatar_path).data.publicUrl)+'" alt="" loading="lazy">':esc(name[0].toUpperCase());return '<span class="settings-person-avatar">'+image+'</span>'}
-async function loadProfileAnimation(){const {data,error}=await db.from('profiles').select('profile_animation').eq('id',user.id).maybeSingle();if(error)throw error;const value=data?.profile_animation||'none';$('profileAnimation').value=['flames','rain','hearts','nature','koi','leaves','jellies','none'].includes(value)?value:'none';window.stashSyncAnimationWheel?.($('profileAnimation').value);$('profileAnimationStatus').textContent='Préférence chargée.'}
+async function loadProfileAnimation(){const {data,error}=await db.from('profiles').select('profile_animation').eq('id',user.id).maybeSingle();if(error)throw error;const value=data?.profile_animation||'none';$('profileAnimation').value=['flames','rain','hearts','nature','koi','leaves','jellies','blackhole','none'].includes(value)?value:'none';window.stashSyncAnimationWheel?.($('profileAnimation').value);$('profileAnimationStatus').textContent='Préférence chargée.'}
 async function loadNotificationPreferences(){const {data,error}=await db.from('notification_preferences').select('follows,messages,reactions,comments,moderation,system,mentions,groups,polls,announcements,security').eq('user_id',user.id).maybeSingle();if(error)throw error;const p=data||{};$('prefFollows').checked=p.follows!==false;$('prefMessages').checked=p.messages!==false;$('prefReactions').checked=p.reactions!==false;$('prefComments').checked=p.comments!==false;$('prefModeration').checked=p.moderation!==false;$('prefSystem').checked=p.system!==false;$('prefMentions').checked=p.mentions!==false;$('prefGroups').checked=p.groups!==false;$('prefPolls').checked=p.polls!==false;$('prefAnnouncements').checked=p.announcements!==false;$('prefSecurity').checked=p.security!==false;$('notificationPrefsStatus').textContent='Préférences chargées.'}
 async function loadSettings(){const {data,error}=await db.from('user_settings').select('is_private,allow_messages_from').eq('user_id',user.id).maybeSingle();if(error)throw error;$('messageRule').value=data?.allow_messages_from||'everyone';const isPrivate=data?.is_private===true;document.querySelectorAll('input[name="accountPrivacy"]').forEach(r=>r.checked=r.value===String(isPrivate));$('privacyStatus').textContent=isPrivate?'Ton compte est privé.':'Ton compte est public.'}
 async function loadFollowRequests(){const {data,error}=await db.from('follow_requests').select('id,requester_id,created_at').eq('target_id',user.id).eq('status','pending').order('created_at',{ascending:false});if(error)throw error;const rows=data||[];$('followRequestsCount').textContent=rows.length?'· '+rows.length:'';if(!rows.length){$('followRequestsList').innerHTML='<div class="empty">Aucune demande en attente.</div>';return}const map=await profileDetails(rows.map(r=>r.requester_id));$('followRequestsList').innerHTML=rows.map(r=>'<div class="entry"><div class="entry-person">'+settingsAvatar(map[r.requester_id])+'<div><strong>@'+esc(map[r.requester_id]?.username||'Membre STASH')+'</strong><small>Demande envoyée le '+new Date(r.created_at).toLocaleDateString('fr-FR')+'</small></div></div><div class="request-actions"><button class="save" data-request-accept="'+r.id+'">Accepter</button><button class="remove" data-request-decline="'+r.id+'">Refuser</button></div></div>').join('');document.querySelectorAll('[data-request-accept]').forEach(b=>b.onclick=()=>answerFollowRequest(b.dataset.requestAccept,'accepted',b));document.querySelectorAll('[data-request-decline]').forEach(b=>b.onclick=()=>answerFollowRequest(b.dataset.requestDecline,'declined',b))}
@@ -1603,6 +1603,66 @@ nav.confess-global-nav .stash-nav-slide-pill{
   }
 
   
+
+  function startBlackHole(box,canvas){
+    var ctx=canvas.getContext('2d');if(!ctx)return;
+    var W=1,H=1,dpr=1,t=0,last=performance.now(),raf=0,cx=0,cy=0,Rs=1,rIn=1,rOut=1,cw=8,chh=12,cols=1,rows=1;
+    var bright,temp,stars=[],jets=[],infalls=[],flare=0,nextInfall=1.5,glow,lut=[];
+    var FONT='ui-monospace,Menlo,Consolas,monospace',RAMP=' .:-=+*%#@',SQ=.55;
+    var stops=[[0,[255,252,240]],[.25,[255,225,150]],[.55,[255,160,60]],[.8,[220,95,35]],[1,[150,55,30]]];
+    function rnd(a,b){return a+Math.random()*(b-a)}
+    function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+    function pick(a){return a[(Math.random()*a.length)|0]}
+    function makeGlow(){var cv=document.createElement('canvas');cv.width=cv.height=64;var x=cv.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,190,100,.9)');g.addColorStop(.4,'rgba(255,160,70,.3)');g.addColorStop(1,'rgba(255,130,40,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return cv}
+    function buildLut(){lut=[];for(var i=0;i<64;i++){var k=i/63,a=stops[0],b=stops[1];for(var j=0;j<stops.length-1;j++)if(k>=stops[j][0]&&k<=stops[j+1][0]){a=stops[j];b=stops[j+1];break}var f=(k-a[0])/(b[0]-a[0]);lut.push('rgb('+Math.round(a[1][0]+(b[1][0]-a[1][0])*f)+','+Math.round(a[1][1]+(b[1][1]-a[1][1])*f)+','+Math.round(a[1][2]+(b[1][2]-a[1][2])*f)+')')}}
+    function resize(){
+      dpr=Math.min(window.devicePixelRatio||1,2);var rect=box.getBoundingClientRect();W=Math.max(1,rect.width);H=Math.max(1,rect.height);
+      canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+      var scale=Math.max(.7,Math.min(W,H)/260);var fs=Math.max(7,Math.round(10*scale));chh=Math.round(fs*1.12);
+      ctx.font='bold '+fs+'px '+FONT;cw=ctx.measureText('M').width;cols=Math.ceil(W/cw)+1;rows=Math.ceil(H/chh)+1;
+      bright=new Float32Array(cols*rows);temp=new Float32Array(cols*rows);cx=W/2;cy=H*.49;
+      rOut=Math.max(25,Math.min(W*.46,H*.78));Rs=rOut*.25;rIn=Rs*1.4;glow=makeGlow();buildLut();
+      stars=[];var n=Math.round(W*H/1000)+35;for(var i=0;i<n;i++){var x=rnd(0,W)-cx,y=rnd(0,H)-cy;stars.push({rho:Math.sqrt(x*x+y*y),phi:Math.atan2(y,x),ch:pick(['.','.','.','+','*',"'"]),s:rnd(0,10),sp:rnd(.5,1.5)})}
+      jets=[];infalls=[];
+    }
+    function addInfall(x,y){var dx=x-cx,dy=(y-cy)/SQ,rho=Math.max(Math.sqrt(dx*dx+dy*dy),Rs*2.6);infalls.push({rho:rho,phi:Math.atan2(dy,dx),trail:[],acc:0})}
+    canvas.addEventListener('pointerdown',function(e){if(infalls.length<8){var r=canvas.getBoundingClientRect();addInfall(e.clientX-r.left,e.clientY-r.top)}});
+    function splat(X,Y,b,tp){if(X<0||Y<0)return;var i=(X/cw)|0,j=(Y/chh)|0;if(i>=cols||j>=rows)return;var k=j*cols+i;if(b>bright[k]){bright[k]=b;temp[k]=tp}}
+    function spawnJet(dir,burst){jets.push({x:cx+rnd(-3,3),y:cy+dir*rnd(0,Rs*.5),vx:rnd(-14,14),vy:dir*rnd(120,320)*(burst?1.3:1),l:0,max:rnd(1.2,2.4),ch:pick([':','|',".","'"])})}
+    function dirChar(dx,dy){var ax=Math.abs(dx),ay=Math.abs(dy);if(ay<.38*ax)return '-';if(ax<.38*ay)return '|';return dx*dy>0?'\\':'/'}
+    function frame(now){
+      var dt=Math.min((now-last)/1000,.05);last=now;t+=dt;flare*=Math.exp(-1.5*dt);nextInfall-=dt;
+      if(nextInfall<=0){nextInfall=rnd(6,11);var aa=rnd(0,Math.PI*2),rr0=Math.min(W,H)*.5;if(infalls.length<3)addInfall(cx+Math.cos(aa)*rr0,cy+Math.sin(aa)*rr0*SQ)}
+      ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+      var gs=rOut*3.4;ctx.globalAlpha=.13+.1*Math.min(1,flare);ctx.drawImage(glow,cx-gs/2,cy-gs/2,gs,gs);
+      ctx.font='bold '+Math.max(7,Math.round(10*Math.max(.7,Math.min(W,H)/260)))+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';
+      var kl=Rs*2.4,kl2=kl*kl;ctx.fillStyle='rgb(220,228,255)';
+      for(var i=0;i<stars.length;i++){var st=stars[i];if(st.rho<Rs*.9)continue;var phi=st.phi+t*.008,rho2=st.rho+kl2/st.rho,sx=cx+Math.cos(phi)*rho2,sy=cy+Math.sin(phi)*rho2;if(sx< -10||sx>W+10||sy< -10||sy>H+10)continue;ctx.globalAlpha=.25+.75*(.5+.5*Math.sin(t*st.sp+st.s*7));ctx.fillText(st.ch,sx,sy)}
+      bright.fill(0);var tilt=.3+.03*Math.sin(t*.2),fl=1+flare*.7;
+      for(var r=rIn;r<=rOut;r+=chh*.65){var rf=(r-rIn)/(rOut-rIn),base=Math.pow(rIn/r,1.3)*(1-.8*rf*rf)*(.75+.25*Math.sin(r*.33)),om=1.1*Math.pow(rIn/r,1.5),nth=Math.ceil(2*Math.PI*r/(cw*.55)),dth=2*Math.PI/nth,archR=Rs*1.1+(r-rIn)*.38,botR=Rs*.95+(r-rIn)*.1;
+        for(var q=0;q<nth;q++){var th=q*dth,ang=th-om*t,cc=Math.cos(th),ss=Math.sin(th),tex=.45+.55*(.5+.5*Math.sin(ang*3+r*.05)*Math.sin(ang*7-r*.09+1.7)),dop=1+.6*(-cc),b=Math.min(1,base*tex*dop*fl);if(b<.05)continue;var tp=clamp(Math.pow(rf,.7)-.12*(-cc),0,1),X=cx+r*cc;
+          if(ss>=0){splat(X,cy+r*ss*tilt,b,tp);if(rf<.55)splat(X,cy+botR*ss,b*.38,tp)}
+          else{var Yb=cy+r*ss*tilt,ddx=X-cx,ddy=Yb-cy;if(ddx*ddx+ddy*ddy>Rs*Rs)splat(X,Yb,b*.9,tp);splat(X,cy+archR*ss,b,tp)}
+        }
+      }
+      for(var k=0;k<bright.length;k++){var bv=bright[k];if(bv<.06)continue;var chr=RAMP[Math.min(9,(bv*9.99)|0)];if(chr===' ')continue;ctx.globalAlpha=Math.min(1,bv*1.3);ctx.fillStyle=lut[(temp[k]*63)|0];ctx.fillText(chr,(k%cols)*cw+cw/2,((k/cols)|0)*chh+chh/2)}
+      var Rr=Rs*1.03,nr=Math.ceil(2*Math.PI*Rr/(cw*.5));ctx.fillStyle='rgb(255,250,235)';
+      for(q=0;q<nr;q++){var th2=q/nr*Math.PI*2;ctx.globalAlpha=.55+.4*(.5-.5*Math.cos(th2));ctx.fillText(dirChar(-Math.sin(th2),Math.cos(th2)),cx+Math.cos(th2)*Rr,cy+Math.sin(th2)*Rr)}
+      if(Math.random()<dt*22)spawnJet(Math.random()<.5?-1:1,false);
+      for(i=jets.length-1;i>=0;i--){var jp=jets[i];jp.l+=dt;if(jp.l>=jp.max){jets.splice(i,1);continue}jp.x+=jp.vx*dt;jp.y+=jp.vy*dt;var fj=jp.l/jp.max;ctx.globalAlpha=(1-fj)*.8;ctx.fillStyle='rgb('+Math.round(190-70*fj)+','+Math.round(215-75*fj)+',255)';ctx.fillText(jp.ch,jp.x,jp.y)}
+      for(i=infalls.length-1;i>=0;i--){var f=infalls[i],ratio=Rs*4/f.rho;f.rho-=(.18*f.rho+12)*(1+Math.pow(ratio,1.2))*dt;f.phi+=.8*Math.pow(ratio,1.5)*dt;var fx=cx+Math.cos(f.phi)*f.rho,fy=cy+Math.sin(f.phi)*f.rho*SQ;f.acc+=dt;if(f.acc>.03){f.acc=0;f.trail.push({x:fx,y:fy});if(f.trail.length>18)f.trail.shift()}
+        if(f.rho<Rs*1.05){flare+=1.2;for(var z=0;z<18;z++)spawnJet(Math.random()<.5?-1:1,true);infalls.splice(i,1);continue}
+        for(var j=0;j<f.trail.length;j++){var tf=(j+1)/f.trail.length;ctx.globalAlpha=tf*.85;ctx.fillStyle=tf>.7?'rgb(255,235,190)':'rgb(255,170,80)';ctx.fillText(tf>.85?'+':(tf>.5?':':'.'),f.trail[j].x,f.trail[j].y)}
+        ctx.globalAlpha=1;ctx.fillStyle='rgb(255,255,240)';ctx.fillText('*',fx,fy)
+      }
+      ctx.globalAlpha=1;requestAnimationFrame(frame);
+    }
+    function start(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+    function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
+    window.addEventListener('resize',resize,{passive:true});if('ResizeObserver'in window)new ResizeObserver(resize).observe(box);
+    document.addEventListener('visibilitychange',function(){document.hidden?stop():start()});resize();start();
+  }
+
   function startJellies(box,canvas){
     var ctx=canvas.getContext('2d');if(!ctx)return;
     var W=1,H=1,dpr=1,S=1,t=0,last=performance.now(),raf=0,items=[],dust=[];
@@ -1705,7 +1765,8 @@ function startRain(box,canvas){
  slides.forEach(slide=>{
   const type=slide.dataset.value,canvas=slide.querySelector('canvas'),box=slide.querySelector('.stash-wheel-preview');
   if(!canvas||type==='none')return;
-  if(type==='jellies')startJellies(box,canvas);
+  if(type==='blackhole')startBlackHole(box,canvas);
+  else if(type==='jellies')startJellies(box,canvas);
    else if(type==='rain')startRain(box,canvas);
   else if(type==='hearts')startHearts(box,canvas);
   else if(type==='nature')startNature(box,canvas);
