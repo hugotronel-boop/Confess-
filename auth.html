@@ -167,6 +167,11 @@ html,body{background:#000!important;background-image:none!important}
 body{background:#000!important;background-image:none!important}
 body::before,body::after{content:none!important;display:none!important;background:none!important;box-shadow:none!important}
 </style>
+
+<style id="stash-no-double-tap-zoom">
+/* Évite le zoom déclenché par un double-tap, tout en gardant le défilement et le pinch-to-zoom. */
+html, body, body * { touch-action: manipulation; }
+</style>
 </head>
 <body>
 <section class="hero" id="hero">
