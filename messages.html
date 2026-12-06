@@ -421,11 +421,11 @@ function initReactionWheel(picker){
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function formatMessageBody(value){
  const raw=String(value??'');
- const gifMatch=raw.match(/^\\[\\[STASH_GIF:([A-Za-z0-9_%.-]+)\\]\\]$/);
+ const gifMatch=raw.match(/^\[\[STASH_GIF:([A-Za-z0-9_%.-]+)\]\]$/);
  if(gifMatch){
   try{
    const gifUrl=decodeURIComponent(gifMatch[1]),parsed=new URL(gifUrl);
-   if(parsed.protocol==='https:'&&/^media\\d*\\.giphy\\.com$/.test(parsed.hostname)){
+   if(parsed.protocol==='https:'&&/^media\d*\.giphy\.com$/.test(parsed.hostname)){
     return '<div class="gif-message"><img src="'+esc(parsed.href)+'" alt="GIF animé" loading="lazy" referrerpolicy="no-referrer"></div>';
    }
   }catch(e){}
@@ -880,7 +880,7 @@ $('gifSearch').addEventListener('input',()=>{
 $('gifGrid').addEventListener('click',async event=>{
  const button=event.target.closest('[data-gif-url]');if(!button)return;
  let gifUrl;
- try{gifUrl=decodeURIComponent(button.dataset.gifUrl);const parsed=new URL(gifUrl);if(parsed.protocol!=='https:'||!/^media\\d*\\.giphy\\.com$/.test(parsed.hostname))throw new Error('URL GIF invalide')}catch(e){toast('Ce GIF ne peut pas être envoyé.');return}
+ try{gifUrl=decodeURIComponent(button.dataset.gifUrl);const parsed=new URL(gifUrl);if(parsed.protocol!=='https:'||!/^media\d*\.giphy\.com$/.test(parsed.hostname))throw new Error('URL GIF invalide')}catch(e){toast('Ce GIF ne peut pas être envoyé.');return}
  closeGifPicker();
  const encoded=encodeURIComponent(gifUrl);
  await send('[[STASH_GIF:'+encoded+']]');
