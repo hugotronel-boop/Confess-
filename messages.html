@@ -424,7 +424,7 @@ function formatMessageBody(value){
  const gifMatch=raw.match(/^\[\[STASH_GIF:([A-Za-z0-9_%.-]+)\]\](?:\n([\s\S]*))?$/);
  if(gifMatch){
   try{
-   const gifUrl=decodeURIComponent(gifMatch[1]),parsed=new URL(gifUrl);
+   const gifUrl=decodeURIComponent(gifMatch[1]),parsed=new window.URL(gifUrl);
    if(parsed.protocol==='https:'){
     return '<div class="gif-message"><img src="'+esc(parsed.href)+'" alt="GIF animé" loading="lazy" referrerpolicy="no-referrer"></div>'+(gifMatch[2]?' <div>'+esc(gifMatch[2]).replace(/\n/g,'<br>')+'</div>':'');
    }
@@ -439,7 +439,7 @@ function formatMessageBody(value){
   const match=rest.match(/Voir la publication\s*:\s*(https:\/\/[^\s]+)/i);
   if(match){
    let href='';
-   try{const parsed=new URL(match[1]);if(parsed.protocol==='https:'&&parsed.hostname==='hugotronel-boop.github.io')href=parsed.href}catch(e){}
+   try{const parsed=new window.URL(match[1]);if(parsed.protocol==='https:'&&parsed.hostname==='hugotronel-boop.github.io')href=parsed.href}catch(e){}
    if(href){
     const preview=rest.slice(0,match.index).trim();
     return '<div class="stash-share-message">'+(note?'<div class="stash-share-note">'+esc(note)+'</div>':'')+'<a class="stash-shared-post" href="'+esc(href)+'"><span class="stash-shared-post-top"><span class="stash-shared-post-mark">S</span><span><strong>Publication partagée</strong><small>STASH · Ouvrir dans le fil</small></span><span class="stash-shared-post-arrow">↗</span></span>'+(preview?'<span class="stash-shared-post-preview">'+esc(preview)+'</span>':'')+'<span class="stash-shared-post-cta">Voir la publication</span></a></div>';
@@ -880,7 +880,7 @@ $('gifSearch').addEventListener('input',()=>{
 $('gifGrid').addEventListener('click',async event=>{
  const button=event.target.closest('[data-gif-url]');if(!button)return;
  let gifUrl;
- try{const rawUrl=String(button.dataset.gifUrl||'').trim();const parsed=new URL(rawUrl.startsWith('//')?'https:'+rawUrl:rawUrl,'https://media.giphy.com');if(!['https:','http:'].includes(parsed.protocol))throw new Error('Protocole GIF invalide');parsed.protocol='https:';gifUrl=parsed.href;if(!gifUrl)throw new Error('URL GIF vide')}catch(e){console.error('Sélection du GIF impossible:',e,button.dataset.gifUrl);toast('Lien GIF invalide. Réessaie.');return}
+ try{const rawUrl=String(button.dataset.gifUrl||'').trim();const parsed=new window.URL(rawUrl.startsWith('//')?'https:'+rawUrl:rawUrl,'https://media.giphy.com');if(!['https:','http:'].includes(parsed.protocol))throw new Error('Protocole GIF invalide');parsed.protocol='https:';gifUrl=parsed.href;if(!gifUrl)throw new Error('URL GIF vide')}catch(e){console.error('Sélection du GIF impossible:',e,button.dataset.gifUrl);toast('Lien GIF invalide. Réessaie.');return}
  selectedGifUrl=gifUrl;
  $('gifDraftPreview').innerHTML='<img src="'+esc(button.querySelector('img')?.src||gifUrl)+'" alt="Aperçu du GIF"><span>GIF prêt à envoyer</span><button type="button" id="removeGifDraft" aria-label="Retirer le GIF">×</button>';
  $('gifDraftPreview').hidden=false;
