@@ -917,6 +917,11 @@ html body.stash-feed-nav-hidden nav.bottomnav.confess-global-nav.stash-threads-n
 #feed .post-menu-panel .post-menu-item{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.22)!important}
 #feed .post-menu-panel .post-menu-item.danger{color:#ffd0d5!important}
 </style>
+
+<style id="stash-no-double-tap-zoom">
+/* Évite le zoom déclenché par un double-tap, tout en gardant le défilement et le pinch-to-zoom. */
+html, body, body * { touch-action: manipulation; }
+</style>
 </head>
 <body>
 
