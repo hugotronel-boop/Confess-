@@ -748,7 +748,7 @@ header.top>.back{grid-column:1!important;grid-row:1!important;justify-self:start
 <main><div class="settings-frame"><section class="hero"><h1>Paramètres</h1><p>Personnalise ton expérience STASH, protège ton compte et garde le contrôle de tes données.</p></section>
 <section class="card" id="profileAnimationCard"><h2>✨ Animation du profil</h2><p class="desc">Choisis l’effet affiché derrière les informations de ton profil. Ton choix sera conservé sur ton compte et appliqué partout.</p><label class="hint" id="profileAnimationLabel">Fais défiler pour découvrir les animations</label>
 <select class="field" id="profileAnimation" aria-hidden="true" tabindex="-1" style="position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important">
-<option value="flames">🔥 Flammes ASCII</option><option value="rain">🌧️ Pluie sur la vitre</option><option value="hearts">💗 Cœur battant ASCII</option><option value="nature">🌿 Prairie & lucioles ASCII</option><option value="koi">🐟 Carpes Koï ASCII</option><option value="leaves">🍂 Feuilles d’automne ASCII</option><option value="none">Aucune animation</option></select>
+<option value="flames">🔥 Flammes ASCII</option><option value="rain">🌧️ Pluie sur la vitre</option><option value="hearts">💗 Cœur battant ASCII</option><option value="nature">🌿 Prairie & lucioles ASCII</option><option value="koi">🐟 Carpes Koï ASCII</option><option value="leaves">🍂 Feuilles d’automne ASCII</option><option value="jellies">🪼 Méduses ASCII lumineuses</option><option value="none">Aucune animation</option></select>
 <div class="stash-animation-wheel" id="stashAnimationWheel" aria-label="Aperçu des animations du profil">
  <button class="stash-wheel-arrow" type="button" data-wheel-step="-1" aria-label="Animation précédente">‹</button>
  <div class="stash-wheel-window"><div class="stash-wheel-track" id="stashWheelTrack">
@@ -758,7 +758,8 @@ header.top>.back{grid-column:1!important;grid-row:1!important;justify-self:start
   <article class="stash-wheel-slide" data-value="nature"><div class="stash-wheel-preview"><canvas aria-label="Aperçu de la prairie"></canvas><span class="stash-wheel-overlay">NATURE MODE</span></div><strong>🌿 Prairie & lucioles</strong><small>Une ambiance végétale et lumineuse</small></article>
   <article class="stash-wheel-slide" data-value="koi"><div class="stash-wheel-preview"><canvas aria-label="Aperçu des carpes koï"></canvas><span class="stash-wheel-overlay">KOI POND</span></div><strong>🐟 Carpes Koï ASCII</strong><small>Des carpes qui nagent dans leur bassin</small></article>
   <article class="stash-wheel-slide" data-value="leaves"><div class="stash-wheel-preview"><canvas aria-label="Aperçu des feuilles"></canvas><span class="stash-wheel-overlay">AUTUMN FALL</span></div><strong>🍂 Feuilles d’automne</strong><small>Des feuilles qui tourbillonnent doucement</small></article>
-  <article class="stash-wheel-slide" data-value="none"><div class="stash-wheel-preview stash-wheel-none"><span>AUCUNE<br>ANIMATION</span></div><strong>◻️ Aucune animation</strong><small>Un profil épuré, sans effet animé</small></article>
+  <article class="stash-wheel-slide" data-value="jellies"><div class="stash-wheel-preview"><canvas aria-label="Aperçu des méduses"></canvas><span class="stash-wheel-overlay">JELLYFISH GLOW</span></div><strong>🪼 Méduses ASCII lumineuses</strong><small>Des méduses colorées qui nagent dans un océan de caractères</small></article>
+   <article class="stash-wheel-slide" data-value="none"><div class="stash-wheel-preview stash-wheel-none"><span>AUCUNE<br>ANIMATION</span></div><strong>◻️ Aucune animation</strong><small>Un profil épuré, sans effet animé</small></article>
  </div></div>
  <button class="stash-wheel-arrow" type="button" data-wheel-step="1" aria-label="Animation suivante">›</button>
 </div>
@@ -817,7 +818,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 async function names(ids){if(!ids.length)return{};const {data,error}=await db.from('profiles').select('id,username').in('id',ids);if(error)throw error;return Object.fromEntries((data||[]).map(p=>[p.id,p.username||'Membre STASH']))}
 async function profileDetails(ids){if(!ids.length)return{};const {data,error}=await db.from('profiles').select('id,username,avatar_path').in('id',ids);if(error)throw error;return Object.fromEntries((data||[]).map(p=>[p.id,p]))}
 function settingsAvatar(p){const name=p?.username||'Membre STASH';const image=p?.avatar_path?'<img src="'+esc(db.storage.from("confess-avatars").getPublicUrl(p.avatar_path).data.publicUrl)+'" alt="" loading="lazy">':esc(name[0].toUpperCase());return '<span class="settings-person-avatar">'+image+'</span>'}
-async function loadProfileAnimation(){const {data,error}=await db.from('profiles').select('profile_animation').eq('id',user.id).maybeSingle();if(error)throw error;const value=data?.profile_animation||'none';$('profileAnimation').value=['flames','rain','hearts','nature','koi','leaves','none'].includes(value)?value:'none';window.stashSyncAnimationWheel?.($('profileAnimation').value);$('profileAnimationStatus').textContent='Préférence chargée.'}
+async function loadProfileAnimation(){const {data,error}=await db.from('profiles').select('profile_animation').eq('id',user.id).maybeSingle();if(error)throw error;const value=data?.profile_animation||'none';$('profileAnimation').value=['flames','rain','hearts','nature','koi','leaves','jellies','none'].includes(value)?value:'none';window.stashSyncAnimationWheel?.($('profileAnimation').value);$('profileAnimationStatus').textContent='Préférence chargée.'}
 async function loadNotificationPreferences(){const {data,error}=await db.from('notification_preferences').select('follows,messages,reactions,comments,moderation,system,mentions,groups,polls,announcements,security').eq('user_id',user.id).maybeSingle();if(error)throw error;const p=data||{};$('prefFollows').checked=p.follows!==false;$('prefMessages').checked=p.messages!==false;$('prefReactions').checked=p.reactions!==false;$('prefComments').checked=p.comments!==false;$('prefModeration').checked=p.moderation!==false;$('prefSystem').checked=p.system!==false;$('prefMentions').checked=p.mentions!==false;$('prefGroups').checked=p.groups!==false;$('prefPolls').checked=p.polls!==false;$('prefAnnouncements').checked=p.announcements!==false;$('prefSecurity').checked=p.security!==false;$('notificationPrefsStatus').textContent='Préférences chargées.'}
 async function loadSettings(){const {data,error}=await db.from('user_settings').select('is_private,allow_messages_from').eq('user_id',user.id).maybeSingle();if(error)throw error;$('messageRule').value=data?.allow_messages_from||'everyone';const isPrivate=data?.is_private===true;document.querySelectorAll('input[name="accountPrivacy"]').forEach(r=>r.checked=r.value===String(isPrivate));$('privacyStatus').textContent=isPrivate?'Ton compte est privé.':'Ton compte est public.'}
 async function loadFollowRequests(){const {data,error}=await db.from('follow_requests').select('id,requester_id,created_at').eq('target_id',user.id).eq('status','pending').order('created_at',{ascending:false});if(error)throw error;const rows=data||[];$('followRequestsCount').textContent=rows.length?'· '+rows.length:'';if(!rows.length){$('followRequestsList').innerHTML='<div class="empty">Aucune demande en attente.</div>';return}const map=await profileDetails(rows.map(r=>r.requester_id));$('followRequestsList').innerHTML=rows.map(r=>'<div class="entry"><div class="entry-person">'+settingsAvatar(map[r.requester_id])+'<div><strong>@'+esc(map[r.requester_id]?.username||'Membre STASH')+'</strong><small>Demande envoyée le '+new Date(r.created_at).toLocaleDateString('fr-FR')+'</small></div></div><div class="request-actions"><button class="save" data-request-accept="'+r.id+'">Accepter</button><button class="remove" data-request-decline="'+r.id+'">Refuser</button></div></div>').join('');document.querySelectorAll('[data-request-accept]').forEach(b=>b.onclick=()=>answerFollowRequest(b.dataset.requestAccept,'accepted',b));document.querySelectorAll('[data-request-decline]').forEach(b=>b.onclick=()=>answerFollowRequest(b.dataset.requestDecline,'declined',b))}
@@ -1601,7 +1602,46 @@ nav.confess-global-nav .stash-nav-slide-pill{
     document.addEventListener('visibilitychange',function(){document.hidden?stop():start()});start();
   }
 
-  function startRain(box,canvas){
+  
+  function startJellies(box,canvas){
+    var ctx=canvas.getContext('2d');if(!ctx)return;
+    var W=1,H=1,dpr=1,S=1,t=0,last=performance.now(),raf=0,items=[],dust=[];
+    var colors=[[195,115,255],[110,225,255],[255,135,225],[150,160,255]];
+    function rnd(a,b){return a+Math.random()*(b-a)}
+    function resize(){
+      dpr=Math.min(window.devicePixelRatio||1,2);var r=box.getBoundingClientRect();
+      W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=W*dpr;canvas.height=H*dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);S=Math.max(.65,Math.min(W,H)/260);
+      items=[];var n=W>500?5:3;
+      for(var i=0;i<n;i++)items.push({x:rnd(25,W-25),y:rnd(25,H-25),a:rnd(0,6.28),phase:rnd(0,6.28),rot:rnd(0,6.28),speed:rnd(5,15)*S,R:rnd(18,31)*S,col:colors[i%4],seed:rnd(0,99)});
+      dust=[];for(i=0;i<Math.round(W*H/700);i++)dust.push({x:rnd(0,W),y:rnd(0,H),seed:rnd(0,99),ch:['.','.',',','*',"'"][i%5]});
+    }
+    function frame(now){
+      var dt=Math.min((now-last)/1000,.05);last=now;t+=dt;ctx.clearRect(0,0,W,H);
+      ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+      ctx.font='bold '+Math.max(7,10*S)+'px ui-monospace,Menlo,Consolas,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+      for(var i=0;i<dust.length;i++){var q=dust[i];q.x+=Math.sin(t*.3+q.seed)*dt*3;q.y+=Math.cos(t*.25+q.seed)*dt*3;if(q.x<0)q.x=W;if(q.x>W)q.x=0;if(q.y<0)q.y=H;if(q.y>H)q.y=0;ctx.globalAlpha=.22+.25*(.5+.5*Math.sin(t+q.seed));ctx.fillStyle='#9abaff';ctx.fillText(q.ch,q.x,q.y)}
+      for(i=0;i<items.length;i++){
+        var J=items[i];J.phase+=dt*2;J.rot+=dt*.08;J.x+=Math.cos(J.a)*J.speed*dt;J.y+=Math.sin(J.a)*J.speed*dt;
+        if(J.x<20||J.x>W-20)J.a=Math.PI-J.a;if(J.y<20||J.y>H-20)J.a=-J.a;
+        var pulse=1-.09*Math.sin(J.phase),R=J.R*pulse,col=J.col;
+        var glow=ctx.createRadialGradient(J.x,J.y,1,J.x,J.y,R*3.1);glow.addColorStop(0,'rgba('+col.join(',')+',.25)');glow.addColorStop(1,'rgba('+col.join(',')+',0)');
+        ctx.globalAlpha=.65;ctx.fillStyle=glow;ctx.beginPath();ctx.arc(J.x,J.y,R*3.1,0,Math.PI*2);ctx.fill();
+        ctx.globalAlpha=.9;ctx.fillStyle='rgb('+col.join(',')+')';
+        for(var a=0;a<Math.PI*2;a+=.19){var wob=1+.06*Math.sin(a*8+t*1.5+J.seed),x=J.x+Math.cos(a)*R*wob,y=J.y+Math.sin(a)*R*wob;var ch=Math.abs(Math.sin(a*4))<.13?'/':(Math.abs(Math.cos(a*4))<.13?'\\':'.');ctx.globalAlpha=.65+.3*Math.sin(a*5+t+J.seed);ctx.fillText(ch,x,y)}
+        ctx.globalAlpha=.9;ctx.fillStyle='rgba(235,220,255,.9)';
+        for(var k=0;k<4;k++){var a2=k*Math.PI/2+J.rot,x2=J.x+Math.cos(a2)*R*.32,y2=J.y+Math.sin(a2)*R*.32;ctx.fillText(k%2?'o':'O',x2,y2)}
+        for(k=0;k<12;k++){var a3=k/12*Math.PI*2+J.rot,dx=Math.cos(a3),dy=Math.sin(a3),len=R*(.65+.25*Math.sin(t*2+k+J.seed));for(var z=1;z<=4;z++){var f=z/4;ctx.globalAlpha=(1-f)*.5;ctx.fillText(z===4?':':(z%2?'~':'.'),J.x+dx*(R+len*f)-dy*Math.sin(t*2+k)*3*f,J.y+dy*(R+len*f)+dx*Math.sin(t*2+k)*3*f)}}
+      }
+      ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';raf=requestAnimationFrame(frame);
+    }
+    window.addEventListener('resize',resize,{passive:true});resize();
+    function start(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+    function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
+    document.addEventListener('visibilitychange',function(){document.hidden?stop():start()});start();
+  }
+
+function startRain(box,canvas){
     var ctx=canvas.getContext('2d');if(!ctx)return;
     var W=1,H=1,dpr=1,S=1,capS=1,capR=8;
     function resize(){
@@ -1665,7 +1705,8 @@ nav.confess-global-nav .stash-nav-slide-pill{
  slides.forEach(slide=>{
   const type=slide.dataset.value,canvas=slide.querySelector('canvas'),box=slide.querySelector('.stash-wheel-preview');
   if(!canvas||type==='none')return;
-  if(type==='rain')startRain(box,canvas);
+  if(type==='jellies')startJellies(box,canvas);
+   else if(type==='rain')startRain(box,canvas);
   else if(type==='hearts')startHearts(box,canvas);
   else if(type==='nature')startNature(box,canvas);
   else if(type==='koi')startKoi(box,canvas);
