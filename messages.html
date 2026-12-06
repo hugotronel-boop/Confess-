@@ -807,6 +807,7 @@ document.addEventListener('click',event=>{
   document.querySelectorAll('[data-reaction-picker]').forEach(p=>p.hidden=true);
 });
 async function send(bodyOverride=null){
+ if(typeof bodyOverride!=='string')bodyOverride=null;
  const typed=String(bodyOverride??$('messageBody').value).trim();const body=bodyOverride!==null?typed:(selectedGifUrl?'[[STASH_GIF:'+encodeURIComponent(selectedGifUrl)+']]'+(typed?'\n'+typed:''):typed);if(!body)return;
  clearTimeout(typingTimer);await setTyping(false);
  const btn=$('sendBtn');btn.disabled=true;
