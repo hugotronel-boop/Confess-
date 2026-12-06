@@ -421,12 +421,12 @@ function initReactionWheel(picker){
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function formatMessageBody(value){
  const raw=String(value??'');
- const gifMatch=raw.match(/^\[\[STASH_GIF:([A-Za-z0-9_%.-]+)\]\]$/);
+ const gifMatch=raw.match(/^\[\[STASH_GIF:([A-Za-z0-9_%.-]+)\]\](?:\n([\s\S]*))?$/);
  if(gifMatch){
   try{
    const gifUrl=decodeURIComponent(gifMatch[1]),parsed=new URL(gifUrl);
    if(parsed.protocol==='https:'&&/^(?:[a-z0-9-]+\.)?giphy\.com$/.test(parsed.hostname)){
-    return '<div class="gif-message"><img src="'+esc(parsed.href)+'" alt="GIF animé" loading="lazy" referrerpolicy="no-referrer"></div>'+(gifMatch[2]?' <div>'+esc(gifMatch[2]).replace(/\\n/g,'<br>')+'</div>':'');
+    return '<div class="gif-message"><img src="'+esc(parsed.href)+'" alt="GIF animé" loading="lazy" referrerpolicy="no-referrer"></div>'+(gifMatch[2]?' <div>'+esc(gifMatch[2]).replace(/\n/g,'<br>')+'</div>':'');
    }
   }catch(e){}
   return '<span>GIF indisponible</span>';
@@ -881,11 +881,13 @@ $('gifGrid').addEventListener('click',async event=>{
  const button=event.target.closest('[data-gif-url]');if(!button)return;
  let gifUrl;
  try{gifUrl=decodeURIComponent(button.dataset.gifUrl);const parsed=new URL(gifUrl);if(parsed.protocol!=='https:'||!/^(?:[a-z0-9-]+\.)?giphy\.com$/.test(parsed.hostname))throw new Error('URL GIF invalide')}catch(e){toast('Ce GIF ne peut pas être envoyé.');return}
+ selectedGifUrl=gifUrl;
+ $('gifDraftPreview').innerHTML='<img src="'+esc(button.querySelector('img')?.src||gifUrl)+'" alt="Aperçu du GIF"><span>GIF prêt à envoyer</span><button type="button" id="removeGifDraft" aria-label="Retirer le GIF">×</button>';
+ $('gifDraftPreview').hidden=false;
  closeGifPicker();
- const encoded=encodeURIComponent(gifUrl);
- await send('[[STASH_GIF:'+encoded+']]');
 });
-$('gifDraftPreview').addEventListener('click',event=>{if(event.target.closest('#removeGifDraft')){selectedGifUrl=null;$('gifDraftPreview').hidden=true;$('gifDraftPreview').innerHTML=''}});\n document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('gifOverlay').hidden)closeGifPicker()});
+$('gifDraftPreview').addEventListener('click',event=>{if(event.target.closest('#removeGifDraft')){selectedGifUrl=null;$('gifDraftPreview').hidden=true;$('gifDraftPreview').innerHTML=''}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('gifOverlay').hidden)closeGifPicker()});
 $('messageBody').addEventListener('input',()=>{
  clearTimeout(typingTimer);
  if(!$('messageBody').value.trim()){setTyping(false);return}
