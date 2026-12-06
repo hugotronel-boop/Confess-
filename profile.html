@@ -1740,7 +1740,12 @@ function positionEmojiPicker(){
 $('pickEmoji').onclick=()=>{
  const picker=$('emojiPicker');
  picker.hidden=!picker.hidden;
- if(!picker.hidden)requestAnimationFrame(()=>{positionEmojiPicker();requestAnimationFrame(initEmojiWheel)});
+ if(!picker.hidden){
+  // Sort le menu de la carte profil pour éviter les contextes d’empilement (transform/isolation).
+  if(picker.parentElement!==document.body)document.body.appendChild(picker);
+  picker.style.position='fixed';picker.style.zIndex='2147483647';
+  requestAnimationFrame(()=>{positionEmojiPicker();requestAnimationFrame(initEmojiWheel)});
+ }
 };
 window.addEventListener('resize',()=>{if(!$('emojiPicker').hidden)positionEmojiPicker()});
 const emojiWheel=$('emojiPicker').querySelector('.emoji-grid');
