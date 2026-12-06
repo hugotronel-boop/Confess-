@@ -9,6 +9,11 @@
 .feed-logo-image{width:36px;height:36px}
 .auth-brand-image{width:34px;height:34px}
 .messages-brand{display:flex;align-items:center;gap:12px}.messages-brand h1{margin:0}
+
+/* Gestion de l'équipe de modération */
+#moderatorPanel{margin:18px 0;padding:18px;border:1px solid #34313b;border-radius:18px;background:linear-gradient(145deg,#19171f,#111015)}
+#moderatorPanel h2{margin:0 0 6px;font-size:18px}#moderatorPanel .moderator-help{margin:0 0 14px;color:#aaa6b0;font-size:13px}
+.moderator-add{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}.moderator-add input{flex:1;min-width:170px;background:#0d0c10;border:1px solid #393540;border-radius:11px;padding:12px;color:#fff;font:inherit;outline:none}.moderator-add button,.moderator-row button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;background:#ffb13b;color:#17120a}.moderator-list{display:grid;gap:8px}.moderator-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #302d36;border-radius:12px;background:#100f14}.moderator-row strong{display:block}.moderator-row small{color:#aaa6b0}.moderator-row button{background:#3a2024;color:#ff9da5}.moderator-feedback{font-size:13px;color:#c9c4ce;min-height:18px;margin:6px 0}.moderator-search-result{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px dashed #50475b;border-radius:12px;margin:8px 0}.moderator-search-result button{border:0;border-radius:9px;padding:9px 12px;background:#d9ff79;color:#15170d;font-weight:800}@media(max-width:520px){.moderator-add button{width:100%}.moderator-row{align-items:flex-start}.moderator-row button{white-space:nowrap}}
 </style>
 
 
@@ -739,6 +744,15 @@ main>.hero p{position:relative;z-index:1;max-width:620px;margin:0;color:#c5c1ca;
 <div id="workspace" class="hidden">
 <section class="stats"><div class="stat"><b id="countPending">—</b><span>En attente</span></div><div class="stat"><b id="countReview">—</b><span>En cours</span></div><div class="stat"><b id="countResolved">—</b><span>Traités / classés</span></div></section>
 <div class="toolbar"><button class="back" onclick="location.href='sanctions.html'">⚖️ Sanctions & comptes</button><button class="back" onclick="location.href='appeals.html'">📨 Recours des membres</button><select id="filter"><option value="active">À traiter</option><option value="pending">En attente</option><option value="reviewing">En cours</option><option value="resolved">Traités</option><option value="dismissed">Classés</option><option value="all">Tous</option></select><button class="back" id="refresh">↻ Actualiser</button><button class="history-toggle" id="historyToggle" type="button">🕘 Historique</button></div>
+
+<section id="moderatorPanel" hidden>
+ <h2>👥 Équipe de modération</h2>
+ <p class="moderator-help">Ajoute un membre de STASH comme modérateur ou retire ses droits. Seul l’administrateur peut gérer cette équipe.</p>
+ <div class="moderator-add"><input id="moderatorUsername" type="text" maxlength="20" placeholder="Pseudo exact du membre (ex. Hugo)"><button id="moderatorSearch" type="button">Rechercher un membre</button></div>
+ <div id="moderatorFeedback" class="moderator-feedback" aria-live="polite"></div>
+ <div id="moderatorSearchResult"></div>
+ <div id="moderatorList" class="moderator-list"><div class="empty">Chargement de l’équipe…</div></div>
+</section>
 <section id="historyPanel" hidden><h2>Historique des décisions</h2><div id="historyList" class="history-list"><div class="empty">Chargement…</div></div></section>
 <div id="queue"><div class="empty">Chargement des signalements…</div></div>
 </div></main><div class="toast" id="toast"></div>
@@ -779,14 +793,47 @@ const {data,error}=await db.rpc('moderate_confess_report',{p_report_id:id,p_acti
 if(error){console.error(error);toast(error.message||'Action refusée.');btn.disabled=false;return}
 toast('Décision enregistrée.');await load();if(!$('historyPanel').hidden)await loadHistory();
 }
+
+async function loadModerators(){
+ const box=$('moderatorList');if(!box)return;box.innerHTML='<div class="empty">Chargement de l’équipe…</div>';
+ const {data,error}=await db.rpc('list_confess_moderators');
+ if(error){console.error(error);box.innerHTML='<div class="empty error">Impossible de charger la liste des modérateurs.</div>';return}
+ if(!data?.length){box.innerHTML='<div class="empty">Aucun modérateur ajouté pour le moment.</div>';return}
+ box.innerHTML=data.map(m=>'<div class="moderator-row"><div><strong>@'+esc(m.username)+'</strong><small>Ajouté le '+date(m.granted_at)+'</small></div><button type="button" data-remove-moderator="'+m.user_id+'">Retirer</button></div>').join('');
+}
+async function searchModerator(){
+ const input=$('moderatorUsername'),feedback=$('moderatorFeedback'),result=$('moderatorSearchResult'),username=input.value.trim();
+ result.innerHTML='';if(!username){feedback.textContent='Entre le pseudo exact du membre.';return}
+ feedback.textContent='Recherche…';
+ const {data,error}=await db.from('profiles').select('id,username').ilike('username',username).limit(2);
+ if(error){console.error(error);feedback.textContent='Recherche impossible. Réessaie.';return}
+ if(!data?.length){feedback.textContent='Aucun membre trouvé avec ce pseudo.';return}
+ if(data.length>1){feedback.textContent='Plusieurs résultats : précise le pseudo.';return}
+ const member=data[0];feedback.textContent='Membre trouvé.';
+ result.innerHTML='<div class="moderator-search-result"><span><strong>@'+esc(member.username)+'</strong></span><button type="button" data-add-moderator="'+member.id+'">Ajouter comme modérateur</button></div>';
+}
+async function changeModerator(userId,action,btn){
+ const label=action==='grant'?'Ajouter ce membre comme modérateur ?':'Retirer les droits de modération à ce membre ?';
+ if(!confirm(label))return;btn.disabled=true;
+ const {error}=await db.rpc('manage_confess_moderator',{p_target_user_id:userId,p_action:action});
+ if(error){console.error(error);$('moderatorFeedback').textContent=error.message||'Action refusée.';btn.disabled=false;return}
+ $('moderatorFeedback').textContent=action==='grant'?'Modérateur ajouté.':'Droits de modération retirés.';
+ $('moderatorSearchResult').innerHTML='';$('moderatorUsername').value='';await loadModerators();
+}
+
 async function loadHistory(){const box=$('historyList');box.innerHTML='<div class="empty">Chargement…</div>';const {data,error}=await db.from('moderation_actions').select('id,report_id,moderator_id,action,note,created_at').order('created_at',{ascending:false}).limit(30);if(error){console.error(error);box.innerHTML='<div class="empty error">Impossible de charger l’historique.</div>';return}const ids=[...new Set((data||[]).map(x=>x.moderator_id).filter(Boolean))];const {data:profiles}=ids.length?await db.from('profiles').select('id,username').in('id',ids):{data:[]};const names=Object.fromEntries((profiles||[]).map(p=>[p.id,p.username]));if(!data?.length){box.innerHTML='<div class="empty">Aucune décision enregistrée pour le moment.</div>';return}box.innerHTML=data.map(x=>'<article class="history-item"><strong>'+esc(actionNames[x.action]||x.action)+'</strong><p>Par @'+esc(names[x.moderator_id]||'modérateur')+' · Signalement '+esc(String(x.report_id).slice(0,8))+'</p>'+(x.note?'<p>Note : '+esc(x.note)+'</p>':'')+'<small>'+date(x.created_at)+'</small></article>').join('')}
 
 async function init(){const {data:{session}}=await db.auth.getSession();if(!session){location.href='auth.html';return}
 const [access,admin]=await Promise.all([db.rpc('can_access_confess_moderation'),db.rpc('can_admin_confess_sanctions')]);
 if(access.error||access.data!==true){console.error(access.error);$('denied').classList.remove('hidden');return}
 isAdmin=admin.data===true;
-$('workspace').classList.remove('hidden');await load();
+$('workspace').classList.remove('hidden');
+if(isAdmin){$('moderatorPanel').hidden=false;await loadModerators()}
+await load();
 }
+$('moderatorSearch').addEventListener('click',searchModerator);
+$('moderatorUsername').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchModerator()}});
+$('moderatorPanel').addEventListener('click',e=>{const add=e.target.closest('[data-add-moderator]'),remove=e.target.closest('[data-remove-moderator]');if(add)changeModerator(add.dataset.addModerator,'grant',add);if(remove)changeModerator(remove.dataset.removeModerator,'revoke',remove)});
 $('filter').addEventListener('change',render);$('refresh').addEventListener('click',load);$('historyToggle').addEventListener('click',async()=>{const panel=$('historyPanel');panel.hidden=!panel.hidden;if(!panel.hidden)await loadHistory()});
 db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.href='auth.html'});init();
 })();
