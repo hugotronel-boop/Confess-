@@ -58,6 +58,11 @@ main{width:min(680px,100%);margin:0 auto;padding:10px 16px 35px}
 .avatar,.post-avatar,.comment-avatar,.settings-person-avatar,.symbol,.publish-author-avatar,#avatar,#userAvatar,#composeAvatar{border-radius:50%!important;overflow:hidden!important;}
 .avatar img,.post-avatar img,.comment-avatar img,.settings-person-avatar img,.symbol img,.publish-author-avatar img,#avatar img,#userAvatar img,#composeAvatar img{display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;}
 </style>
+
+<style id="stash-no-double-tap-zoom">
+/* Évite le zoom déclenché par un double-tap, tout en gardant le défilement et le pinch-to-zoom. */
+html, body, body * { touch-action: manipulation; }
+</style>
 </head>
 <body>
 <header class="top"><button class="back" type="button" onclick="location.href='index.html'" aria-label="Retour au fil">&lt;</button><div class="top-title">Rechercher</div></header>
