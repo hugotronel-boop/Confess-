@@ -737,6 +737,11 @@ main>.hero p{position:relative;z-index:1;max-width:620px;margin:0;color:#c5c1ca;
 .report .content-state{margin:10px 0 0;color:#aaa6b0;font-size:10px}
 @media(max-width:680px){#historyPanel{padding:13px}}
 </style>
+
+<style id="stash-no-double-tap-zoom">
+/* Évite le zoom déclenché par un double-tap, tout en gardant le défilement et le pinch-to-zoom. */
+html, body, body * { touch-action: manipulation; }
+</style>
 </head><body>
 <header class="top"><div class="brand"><img class="stash-brand-image" src="./assets/stash-logo.png" alt="STASH"><strong>STASH</strong></div><button class="back" onclick="location.href='settings.html'">← Retour</button><button class="confess-bell" id="confessBell" aria-label="Notifications">🔔<span class="confess-bell-count" id="confessBellCount" hidden>0</span></button></header>
 <main><section class="hero"><h1>Centre de modération 🛡️</h1><p>Examine les signalements, protège la communauté et garde une trace des décisions prises. Chaque action est vérifiée par la base de données.</p></section>
