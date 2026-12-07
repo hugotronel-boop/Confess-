@@ -8,13 +8,23 @@
   :root { color-scheme: dark; }
   html,body { margin:0; height:100%; background:#000; overflow:hidden; }
   canvas { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+
+  #back{position:fixed;z-index:10;top:max(14px,env(safe-area-inset-top));left:14px;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:10px 15px;background:rgba(0,0,0,.58);color:#fff;font:600 13px ui-monospace,Menlo,Consolas,monospace;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;touch-action:manipulation}
+  #back:active{transform:scale(.97)}
 </style>
 </head>
 <body>
+<button id="back" type="button" aria-label="Retour à STASH">← Retour à STASH</button>
 <canvas id="c"></canvas>
 <script>
 (function(){
   var c = document.getElementById('c'), ctx = c.getContext('2d');
+  var back = document.getElementById('back');
+  if (back) back.addEventListener('click', function(){
+    if (window.parent !== window && typeof window.parent.__stashCloseBalade === 'function') window.parent.__stashCloseBalade();
+    else window.location.href = './index.html';
+  });
+
   var W, H, dpr, S, fs, cw, chh;
   var FONT = 'ui-monospace,Menlo,Consolas,monospace';
   var chunks = new Map(), lastKey = -1, lastChunk = null;
