@@ -4,9 +4,10 @@ const style=document.createElement('style');style.textContent=`
 #stash-balade-overlay{position:fixed;inset:0;z-index:2147483646;background:#000;transform:translateY(100%);transition:transform .42s cubic-bezier(.2,.8,.2,1);will-change:transform}
 #stash-balade-overlay.open{transform:translateY(0)}
 #stash-balade-overlay iframe{width:100%;height:100%;border:0;display:block;background:#000}
-.bottomnav.stash-lifting-nav,.confess-global-nav.stash-lifting-nav{will-change:translate;transition:translate 0s linear!important}
+.bottomnav.stash-lifting-nav,.confess-global-nav.stash-lifting-nav,.stash-threads-nav.stash-lifting-nav{will-change:translate;transition:translate 0s linear!important}
 `;document.head.appendChild(style);
-const black=document.createElement('div');black.id='stash-pull-black';document.body.appendChild(black);\nconst hint=document.createElement('div');hint.id='stash-pull-hint';hint.textContent='↓ CONTINUE POUR EXPLORER';document.body.appendChild(hint);
+const black=document.createElement('div');black.id='stash-pull-black';document.body.appendChild(black);
+const hint=document.createElement('div');hint.id='stash-pull-hint';hint.textContent='↓ CONTINUE POUR EXPLORER';document.body.appendChild(hint);
 const overlay=document.createElement('div');overlay.id='stash-balade-overlay';overlay.setAttribute('aria-hidden','true');document.body.appendChild(overlay);
 let startY=0,pulling=false,progress=0,opened=false,navs=[],navZ=[];
 function top(){return (window.scrollY||document.documentElement.scrollTop||0)<=0}
