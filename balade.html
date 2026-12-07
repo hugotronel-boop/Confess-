@@ -257,17 +257,6 @@
   window.addEventListener('keyup', function(e){ keys[e.key.toLowerCase()] = false; });
   c.addEventListener('pointerdown', function(e){
     if (joy) return;
-    // Un toucher sur un papillon permet de l'attraper sans déclencher le joystick.
-    for (var bi=bflies.length-1; bi>=0; bi--){
-      var bf = bflies[bi];
-      var bx = bf.x - camX + W/2, by = bf.y - camY + H/2;
-      var ddx = e.clientX - bx, ddy = e.clientY - by;
-      if (ddx*ddx + ddy*ddy <= Math.pow(30*S,2)){
-        bflies.splice(bi,1);
-        butterfliesCaught++;
-        return;
-      }
-    }
     joy = {id:e.pointerId, ox:e.clientX, oy:e.clientY, x:e.clientX, y:e.clientY};
     hint = Math.min(hint, 1.5);
   });
@@ -456,6 +445,13 @@
       if (sp > mx){ bf.vx *= mx/sp; bf.vy *= mx/sp; }
       bf.x += bf.vx*dt; bf.y += bf.vy*dt;
       var bxs = bf.x - camX + W/2, bys = bf.y - camY + H/2;
+      // Capture automatique lorsque le personnage passe sur le papillon.
+      var catchDx = bf.x - px, catchDy = bf.y - py;
+      if (catchDx*catchDx + catchDy*catchDy <= Math.pow(18*S,2)){
+        bflies.splice(i,1);
+        butterfliesCaught++;
+        continue;
+      }
       if (day < .35 || bxs < -60 || bxs > W+60 || bys < -60 || bys > H+60){ bflies.splice(i,1); continue; }
       ctx.fillStyle = bf.col;
       ctx.fillText(Math.sin(t*22 + bf.ph) > 0 ? 'x' : '+', bxs, bys + Math.sin(t*3 + bf.ph)*3*S);
