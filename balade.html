@@ -33,13 +33,14 @@ function terrain(gx,gy){
 }
 function drawTile(gx,gy,sx,sy){
  const kind=terrain(gx,gy),r=hash(gx+500,gy-300),wave=Math.sin(time*1.4+gx*.7+gy*.31);
- let ch='·',color='#78a96b';
- if(kind==='sea'){ch=wave>.35?'≈':wave<-.35?'~':'﹏';color=r>.72?'#4b9db2':r>.35?'#397f9c':'#2e718e'}
- else if(kind==='sand'){ch=r>.78?'·':r>.45?',':'.';color=r>.7?'#e7d19a':'#d7bd82'}
+ let ch='·',color='#315d38',ground='#79ad70';
+ if(kind==='sea'){ch=wave>.35?'≈':wave<-.35?'~':'﹏';ground=r>.72?'#397f9c':r>.35?'#286f91':'#205d7c';color='#a4dce4'}
+ else if(kind==='sand'){ch=r>.78?'·':r>.45?',':'.';ground=r>.7?'#e9d39b':'#d8bf89';color='#987b4e'}
  else if(kind==='mountain'){ch=r>.84?'▲':r>.55?'/\\':r>.25?'⌃':'▴';color=r>.82?'#f0eee4':r>.55?'#a6aaa2':'#737f78'}
- else if(kind==='snow'){ch=r>.5?'▲':'*';color='#f1f4ef'}
- else if(kind==='forest'){ch=r>.72?'♣':r>.38?'♠':'♧';color=r>.65?'#245e43':'#34724a'}
- else {ch=r>.93?'✿':r>.83?'❀':r>.64?'·':r>.36?',':'.';color=r>.83?'#f1b6cf':r>.64?'#f0d47a':r>.35?'#9cc47c':'#79ad70'}
+ else if(kind==='snow'){ch=r>.5?'▲':'*';ground='#e7eee9';color='#9aaea8'}
+ else if(kind==='forest'){ch=r>.72?'♣':r>.38?'♠':'♧';ground=r>.65?'#285d3d':'#356d45';color='#a8c98a'}
+ else {ch=r>.93?'✿':r>.83?'❀':r>.64?'·':r>.36?',':'.';ground=r>.35?'#78a96b':'#6d9d62';color=r>.83?'#ffe0ed':r>.64?'#f5df91':'#c3dda0'}
+ ctx.fillStyle=ground;ctx.fillRect(sx-cell*.52,sy-cell*.57,cell*1.04,cell*1.14);
  ctx.fillStyle=color;ctx.fillText(ch,sx,sy);
  if(kind==='mountain'&&r>.91){ctx.fillStyle='#e7e9e3';ctx.fillText('˄',sx,sy-cell*.34)}
 }
@@ -51,7 +52,7 @@ function draw(now){
  const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}
  playerX+=dx*dt*4.1;playerY+=dy*dt*4.1;
  cameraX+=(playerX-cameraX)*Math.min(1,dt*6);cameraY+=(playerY-cameraY)*Math.min(1,dt*6);
- ctx.fillStyle='#245f7b';ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#78a96b';ctx.fillRect(0,0,w,h);
  ctx.font='bold '+cell+'px ui-monospace,Menlo,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
  const stepY=cell*1.18,cols=Math.ceil(w/cell)+3,rows=Math.ceil(h/stepY)+3;
  const centerGX=Math.floor(cameraX),centerGY=Math.floor(cameraY);
