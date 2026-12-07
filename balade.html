@@ -29,7 +29,7 @@
   var FONT = 'ui-monospace,Menlo,Consolas,monospace';
   var chunks = new Map(), lastKey = -1, lastChunk = null;
   var px = 0, py = 0, camX = 0, camY = 0, face = 0, phase = 0, moveAcc = 0, t = 0, last = performance.now(), tod = .36;
-  var foot = [], ripples = [], flies = [], bflies = [], flocks = [], keys = {}, joy = null, mag = 0;
+  var foot = [], ripples = [], flies = [], bflies = [], flocks = [], keys = {}, joy = null, mag = 0, butterfliesCaught = 0;
   var lm, lmc, glowWarm, glowCyan, TE = 0, TM = 0;
   var toast = {txt:'', t:0}, lastBiome = '', lastToast = -10, hint = 8, flockTimer = 12;
   var P = {};
@@ -257,6 +257,17 @@
   window.addEventListener('keyup', function(e){ keys[e.key.toLowerCase()] = false; });
   c.addEventListener('pointerdown', function(e){
     if (joy) return;
+    // Un toucher sur un papillon permet de l'attraper sans déclencher le joystick.
+    for (var bi=bflies.length-1; bi>=0; bi--){
+      var bf = bflies[bi];
+      var bx = bf.x - camX + W/2, by = bf.y - camY + H/2;
+      var ddx = e.clientX - bx, ddy = e.clientY - by;
+      if (ddx*ddx + ddy*ddy <= Math.pow(30*S,2)){
+        bflies.splice(bi,1);
+        butterfliesCaught++;
+        return;
+      }
+    }
     joy = {id:e.pointerId, ox:e.clientX, oy:e.clientY, x:e.clientX, y:e.clientY};
     hint = Math.min(hint, 1.5);
   });
@@ -572,6 +583,19 @@
     ctx.globalAlpha = .45;
     ctx.fillStyle = 'rgb(235,235,225)';
     ctx.fillText((hh2 < 10 ? '0' : '') + hh2 + ':' + (mm < 10 ? '0' : '') + mm, W/2, H - chh*1.5 - 6);
+    // compteur de papillons attrapés
+    ctx.globalAlpha = .82;
+    ctx.font = 'bold ' + fs + 'px ' + FONT;
+    ctx.textAlign = 'left';
+    var catchLabel = '🦋 ' + butterfliesCaught;
+    var catchW = ctx.measureText(catchLabel).width + 22;
+    ctx.fillStyle = 'rgba(0,0,0,.48)';
+    ctx.fillRect(12, H - chh*2.65 - 8, catchW, chh*1.8);
+    ctx.fillStyle = 'rgb(245,240,225)';
+    ctx.fillText(catchLabel, 22, H - chh*1.75 - 8);
+    ctx.textAlign = 'center';
+    ctx.globalAlpha = 1;
+
     // aide
     if (hint > 0){
       hint -= dt;
