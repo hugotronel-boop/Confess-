@@ -417,5 +417,6 @@ function animate(now){
 requestAnimationFrame(animate);
 Promise.race([Promise.all([document.fonts.load('800 100px Poppins'),document.fonts.ready]),new Promise(resolve=>setTimeout(resolve,2500))]).then(()=>{layout();loaderEl.classList.add('done')});
 </script>
+<script src="./balade-trigger.js"></script>
 </body>
 </html>
