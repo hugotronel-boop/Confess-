@@ -12,13 +12,22 @@
   #ui button { font:inherit; background:rgba(0,0,0,.62); color:#e9e4d4; border:1px solid rgba(233,228,212,.35); border-radius:4px; padding:9px 10px; letter-spacing:.05em; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
   #ui button.on { border-color:#ffc864; color:#ffc864; }
   #ui button[hidden] { display:none; }
+  #backStash { position:fixed; top:calc(10px + env(safe-area-inset-top,0px)); left:calc(10px + env(safe-area-inset-left,0px)); z-index:10; font:600 11px/1 ui-monospace,Menlo,Consolas,monospace; letter-spacing:.04em; color:#f1ead8; background:rgba(0,0,0,.68); border:1px solid rgba(241,234,216,.45); border-radius:5px; padding:11px 13px; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="ui"><button id="bGyro">GYRO : OFF</button><button id="bCal" hidden>RECENTRER</button><button id="bSens" hidden>SENS 1x</button></div>
+<button id="backStash" type="button">← RETOUR À STASH</button>
 <script>
 (function(){
+  document.getElementById('backStash').addEventListener('click', function(){
+    if (window.parent && window.parent !== window && typeof window.parent.__stashCloseBalade === 'function') {
+      window.parent.__stashCloseBalade();
+    } else {
+      window.location.href = './index.html';
+    }
+  });
   var c = document.getElementById('c'), ctx = c.getContext('2d');
   var W, H, dpr, S, fs, cw, chh;
   var FONT = 'ui-monospace,Menlo,Consolas,monospace';
