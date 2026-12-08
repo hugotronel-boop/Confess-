@@ -579,18 +579,26 @@
     ctx.globalAlpha = .45;
     ctx.fillStyle = 'rgb(235,235,225)';
     ctx.fillText((hh2 < 10 ? '0' : '') + hh2 + ':' + (mm < 10 ? '0' : '') + mm, W/2, H - chh*1.5 - 6);
-    // compteur de papillons attrapés
-    ctx.globalAlpha = .82;
-    ctx.font = 'bold ' + fs + 'px ' + FONT;
-    ctx.textAlign = 'left';
-    var catchLabel = '🦋 ' + butterfliesCaught;
-    var catchW = ctx.measureText(catchLabel).width + 22;
-    ctx.fillStyle = 'rgba(0,0,0,.48)';
-    ctx.fillRect(12, H - chh*2.65 - 8, catchW, chh*1.8);
-    ctx.fillStyle = 'rgb(245,240,225)';
-    ctx.fillText(catchLabel, 22, H - chh*1.75 - 8);
+    // compteur rond de papillons attrapés
+    var catchR = Math.max(22*S, chh*1.22);
+    var catchX = 16 + catchR, catchY = H - 16 - catchR;
+    ctx.save();
+    ctx.globalAlpha = .9;
+    ctx.beginPath();
+    ctx.arc(catchX, catchY, catchR, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(12,18,24,.72)';
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.5, 2*S);
+    ctx.strokeStyle = 'rgba(245,240,225,.72)';
+    ctx.stroke();
     ctx.textAlign = 'center';
-    ctx.globalAlpha = 1;
+    ctx.textBaseline = 'middle';
+    ctx.font = Math.max(16*S, chh*.95) + 'px sans-serif';
+    ctx.fillStyle = 'rgb(245,240,225)';
+    ctx.fillText('🦋', catchX, catchY - catchR*.2);
+    ctx.font = 'bold ' + Math.max(11*S, chh*.62) + 'px ' + FONT;
+    ctx.fillText(String(butterfliesCaught), catchX, catchY + catchR*.42);
+    ctx.restore();
 
     // aide
     if (hint > 0){
